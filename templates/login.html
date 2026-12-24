@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sentinel Firewall | Secure Login</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+
+
+    <style>
+
+        /* =====================================================
+           RESET
+        ===================================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+        }
+
+
+        /* =====================================================
+           LOGIN BACKGROUND
+        ===================================================== */
+
+        body {
+
+            min-height: 100vh;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            position: relative;
+
+            overflow: hidden;
+
+            font-family:
+                Inter,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            background:
+                radial-gradient(
+                    circle at 20% 20%,
+                    rgba(0, 150, 255, 0.16),
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at 80% 80%,
+                    rgba(0, 255, 180, 0.10),
+                    transparent 35%
+                ),
+                #07111f;
+
+            color: #ffffff;
+        }
+
+
+        /* =====================================================
+           BACKGROUND GRID
+        ===================================================== */
+
+        body::before {
+
+            content: "";
+
+            position: absolute;
+
+            inset: 0;
+
+            background-image:
+
+                linear-gradient(
+                    rgba(255,255,255,0.025) 1px,
+                    transparent 1px
+                ),
+
+                linear-gradient(
+                    90deg,
+                    rgba(255,255,255,0.025) 1px,
+                    transparent 1px
+                );
+
+            background-size: 45px 45px;
+
+            pointer-events: none;
+        }
+
+
+        /* =====================================================
+           GLOW EFFECTS
+        ===================================================== */
+
+        .glow {
+
+            position: absolute;
+
+            border-radius: 50%;
+
+            filter: blur(80px);
+
+            pointer-events: none;
+
+            opacity: 0.5;
+        }
+
+
+        .glow-one {
+
+            width: 250px;
+
+            height: 250px;
+
+            background: #006eff;
+
+            top: -100px;
+
+            left: -80px;
+        }
+
+
+        .glow-two {
+
+            width: 220px;
+
+            height: 220px;
+
+            background: #00c896;
+
+            bottom: -100px;
+
+            right: -70px;
+        }
+
+
+        /* =====================================================
+           LOGIN WRAPPER
+        ===================================================== */
+
+        .login-wrapper {
+
+            width: 100%;
+
+            max-width: 440px;
+
+            padding: 25px;
+
+            position: relative;
+
+            z-index: 2;
+        }
+
+
+        /* =====================================================
+           LOGIN CARD
+        ===================================================== */
+
+        .login-card {
+
+            width: 100%;
+
+            padding: 42px 38px 30px;
+
+            border-radius: 22px;
+
+            background:
+                rgba(12, 25, 43, 0.82);
+
+            border:
+                1px solid rgba(255,255,255,0.10);
+
+            box-shadow:
+
+                0 30px 80px rgba(0,0,0,0.45),
+
+                inset 0 1px 0 rgba(255,255,255,0.06);
+
+            backdrop-filter: blur(18px);
+
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+
+        /* =====================================================
+           BRAND
+        ===================================================== */
+
+        .brand {
+
+            text-align: center;
+
+            margin-bottom: 32px;
+        }
+
+
+        .shield {
+
+            width: 78px;
+
+            height: 78px;
+
+            margin: 0 auto 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 22px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #1683ff,
+                    #0754b8
+                );
+
+            box-shadow:
+
+                0 0 30px rgba(22,131,255,0.35),
+
+                inset 0 1px 0 rgba(255,255,255,0.25);
+
+            transform: rotate(0deg);
+
+            transition: 0.3s ease;
+        }
+
+
+        .shield:hover {
+
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 0 40px rgba(22,131,255,0.5);
+        }
+
+
+        .shield i {
+
+            font-size: 38px;
+
+            color: white;
+        }
+
+
+        .brand h1 {
+
+            margin: 0;
+
+            font-size: 27px;
+
+            font-weight: 750;
+
+            letter-spacing: 2px;
+        }
+
+
+        .brand h1 span {
+
+            color: #35a5ff;
+        }
+
+
+        .brand p {
+
+            margin: 8px 0 0;
+
+            color: rgba(255,255,255,0.58);
+
+            font-size: 13px;
+
+            letter-spacing: 1.5px;
+
+            text-transform: uppercase;
+        }
+
+
+        /* =====================================================
+           SECURITY STATUS
+        ===================================================== */
+
+        .security-status {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 8px;
+
+            margin-bottom: 26px;
+
+            font-size: 12px;
+
+            color: rgba(255,255,255,0.65);
+        }
+
+
+        .status-dot {
+
+            width: 8px;
+
+            height: 8px;
+
+            border-radius: 50%;
+
+            background: #22c55e;
+
+            box-shadow:
+                0 0 10px rgba(34,197,94,0.8);
+
+            animation: pulse 2s infinite;
+        }
+
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.45;
+            }
+        }
+
+
+        /* =====================================================
+           ERROR
+        ===================================================== */
+
+        .error {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 20px;
+
+            padding: 12px 14px;
+
+            border-radius: 10px;
+
+            background: rgba(239,68,68,0.12);
+
+            border:
+                1px solid rgba(239,68,68,0.25);
+
+            color: #ff8b8b;
+
+            font-size: 13px;
+        }
+
+
+        /* =====================================================
+           FORM
+        ===================================================== */
+
+        .login-form {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 18px;
+        }
+
+
+        .field {
+
+            position: relative;
+        }
+
+
+        .field-icon {
+
+            position: absolute;
+
+            left: 15px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            color: rgba(255,255,255,0.45);
+
+            font-size: 15px;
+
+            pointer-events: none;
+        }
+
+
+        .login-form input {
+
+            width: 100%;
+
+            height: 52px;
+
+            padding:
+                0 45px;
+
+            border-radius: 11px;
+
+            border:
+                1px solid rgba(255,255,255,0.11);
+
+            outline: none;
+
+            background:
+                rgba(255,255,255,0.045);
+
+            color: #ffffff;
+
+            font-size: 14px;
+
+            transition: 0.25s ease;
+        }
+
+
+        .login-form input::placeholder {
+
+            color:
+                rgba(255,255,255,0.38);
+        }
+
+
+        .login-form input:focus {
+
+            border-color:
+                rgba(35,157,255,0.75);
+
+            background:
+                rgba(255,255,255,0.065);
+
+            box-shadow:
+                0 0 0 3px rgba(35,157,255,0.10);
+        }
+
+
+        /* =====================================================
+           PASSWORD TOGGLE
+        ===================================================== */
+
+        .password-toggle {
+
+            position: absolute;
+
+            right: 14px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            border: none;
+
+            background: transparent;
+
+            color:
+                rgba(255,255,255,0.42);
+
+            cursor: pointer;
+
+            font-size: 15px;
+
+            padding: 5px;
+        }
+
+
+        .password-toggle:hover {
+
+            color: #ffffff;
+        }
+
+
+        /* =====================================================
+           LOGIN BUTTON
+        ===================================================== */
+
+        .login-button {
+
+            width: 100%;
+
+            height: 52px;
+
+            margin-top: 4px;
+
+            border: none;
+
+            border-radius: 11px;
+
+            cursor: pointer;
+
+            color: white;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            letter-spacing: 0.5px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #1683ff,
+                    #0757c7
+                );
+
+            box-shadow:
+                0 8px 25px rgba(22,131,255,0.25);
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+
+        .login-button:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 12px 32px rgba(22,131,255,0.38);
+        }
+
+
+        .login-button:active {
+
+            transform: translateY(0);
+        }
+
+
+        .login-button i {
+
+            margin-right: 8px;
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        .login-footer {
+
+            margin-top: 30px;
+
+            padding-top: 20px;
+
+            border-top:
+                1px solid rgba(255,255,255,0.08);
+
+            text-align: center;
+        }
+
+
+        .team-credit {
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.5px;
+
+            color:
+                rgba(255,255,255,0.72);
+
+            text-transform: uppercase;
+        }
+
+
+        .team-credit span {
+
+            color: #35a5ff;
+        }
+
+
+        .copyright {
+
+            margin-top: 7px;
+
+            font-size: 10px;
+
+            color:
+                rgba(255,255,255,0.32);
+        }
+
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 500px) {
+
+            .login-wrapper {
+
+                padding: 18px;
+            }
+
+
+            .login-card {
+
+                padding:
+                    34px 24px 26px;
+
+                border-radius: 18px;
+            }
+
+
+            .shield {
+
+                width: 68px;
+
+                height: 68px;
+            }
+
+
+            .shield i {
+
+                font-size: 32px;
+            }
+
+
+            .brand h1 {
+
+                font-size: 23px;
+            }
+        }
+
+    </style>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sentinel-polish.css') }}">
+</head>
+
+
+<body class="sentinel-login">
+
+
+    <!-- Background effects -->
+
+    <div class="glow glow-one"></div>
+
+    <div class="glow glow-two"></div>
+
+
+    <div class="login-wrapper">
+
+
+        <div class="login-card">
+
+
+            <!-- ==========================================
+                 BRAND
+            =========================================== -->
+
+            <div class="brand">
+
+                <div class="shield">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                </div>
+
+
+                <h1>
+                    SENTINEL <span>FIREWALL</span>
+                </h1>
+
+
+                <p>
+                    Secure Administration Portal
+                </p>
+
+            </div>
+
+
+            <!-- Security status -->
+
+            <div class="security-status">
+
+                <span class="status-dot"></span>
+
+                Protected System • Secure Connection
+
+            </div>
+
+
+            <!-- ==========================================
+                 ERROR MESSAGE
+            =========================================== -->
+
+            {% if error %}
+
+                <div class="error">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+
+                    <span>
+                        {{ error }}
+                    </span>
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- ==========================================
+                 LOGIN FORM
+            =========================================== -->
+
+            <form
+                method="POST"
+                class="login-form"
+                id="loginForm"
+            >
+
+
+                <!-- Username -->
+
+                <div class="field">
+
+                    <i
+                        class="fa-solid fa-user field-icon">
+                    </i>
+
+
+                    <input
+                        type="text"
+                        name="username"
+                        placeholder="Username"
+                        autocomplete="username"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- Password -->
+
+                <div class="field">
+
+                    <i
+                        class="fa-solid fa-lock field-icon">
+                    </i>
+
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder="Password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        id="passwordToggle"
+                        aria-label="Show password"
+                    >
+
+                        <i class="fa-solid fa-eye"></i>
+
+                    </button>
+
+                </div>
+
+
+                <!-- Login -->
+
+                <button
+                    type="submit"
+                    class="login-button"
+                    id="loginButton"
+                >
+
+                    <i class="fa-solid fa-right-to-bracket"></i>
+
+                    Login to Sentinel
+
+                </button>
+
+
+            </form>
+
+
+            <!-- ==========================================
+                 TEAM CREDIT
+            =========================================== -->
+
+            <div class="login-footer">
+
+                <div class="team-credit">
+
+                    DONE BY <span>TEAM 2 AIE-B</span>
+
+                </div>
+
+
+                <div class="copyright">
+
+                    Sentinel Firewall • Network Security Gateway
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- ==============================================
+         LOGIN JAVASCRIPT
+    =============================================== -->
+
+    <script>
+
+        const password =
+            document.getElementById("password");
+
+        const passwordToggle =
+            document.getElementById("passwordToggle");
+
+        const loginForm =
+            document.getElementById("loginForm");
+
+        const loginButton =
+            document.getElementById("loginButton");
+
+
+        /* ==========================================
+           SHOW / HIDE PASSWORD
+        =========================================== */
+
+        passwordToggle.addEventListener(
+            "click",
+            function () {
+
+                const icon =
+                    passwordToggle.querySelector("i");
+
+
+                if (password.type === "password") {
+
+                    password.type = "text";
+
+                    icon.classList.remove(
+                        "fa-eye"
+                    );
+
+                    icon.classList.add(
+                        "fa-eye-slash"
+                    );
+
+                    passwordToggle.setAttribute(
+                        "aria-label",
+                        "Hide password"
+                    );
+
+                }
+
+                else {
+
+                    password.type = "password";
+
+                    icon.classList.remove(
+                        "fa-eye-slash"
+                    );
+
+                    icon.classList.add(
+                        "fa-eye"
+                    );
+
+                    passwordToggle.setAttribute(
+                        "aria-label",
+                        "Show password"
+                    );
+
+                }
+
+            }
+        );
+
+
+        /* ==========================================
+           LOGIN BUTTON LOADING STATE
+        =========================================== */
+
+        loginForm.addEventListener(
+            "submit",
+            function () {
+
+                loginButton.disabled = true;
+
+                loginButton.innerHTML =
+
+                    '<i class="fa-solid fa-spinner fa-spin"></i>' +
+                    ' Authenticating...';
+
+            }
+        );
+
+    </script>
+
+
+    <script src="{{ url_for('static', filename='js/sentinel-polish.js') }}"></script>
+</body>
+
+</html>

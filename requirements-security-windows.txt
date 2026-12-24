@@ -1,0 +1,2 @@
+scapy==2.7.0
+pydivert==3.1.1
