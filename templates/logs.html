@@ -1,0 +1,1592 @@
+{% extends "base.html" %}
+
+{% block title %}
+Logs
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ==========================================================
+   SENTINEL FIREWALL
+   LOGS PAGE
+   ========================================================== */
+
+.logs-page {
+    width: 100%;
+    min-width: 0;
+    color: var(--text-primary);
+}
+
+/* ----------------------------------------------------------
+   PAGE HEADER
+   ---------------------------------------------------------- */
+
+.logs-hero {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    min-height: 105px;
+
+    padding: 20px 24px;
+    margin-bottom: 16px;
+
+    border: 1px solid #294875;
+    border-radius: 15px;
+
+    background:
+        radial-gradient(
+            circle at 92% 20%,
+            rgba(37, 99, 235, .18),
+            transparent 28%
+        ),
+        linear-gradient(
+            145deg,
+            #142844,
+            #101f37
+        );
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, .15);
+}
+
+.logs-hero::after {
+    content: "";
+
+    position: absolute;
+
+    width: 190px;
+    height: 190px;
+
+    right: -100px;
+    top: -115px;
+
+    border-radius: 50%;
+
+    border: 1px solid rgba(96, 165, 250, .08);
+
+    pointer-events: none;
+}
+
+.logs-hero-left {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    min-width: 0;
+}
+
+.logs-hero-icon {
+    width: 52px;
+    height: 52px;
+
+    flex: 0 0 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    border: 1px solid rgba(96, 165, 250, .22);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(37, 99, 235, .24),
+            rgba(59, 130, 246, .08)
+        );
+
+    color: #60a5fa;
+
+    font-size: 23px;
+}
+
+.logs-hero h2 {
+    margin: 0;
+
+    color: #f8fafc;
+
+    font-size: 25px;
+    font-weight: 800;
+
+    letter-spacing: -.3px;
+}
+
+.logs-hero p {
+    margin: 5px 0 0;
+
+    color: #8fa6c9;
+
+    font-size: 12px;
+}
+
+.logs-hero-actions {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    flex-wrap: wrap;
+}
+
+.logs-action-btn {
+    min-height: 38px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    padding: 8px 13px;
+
+    border: 1px solid rgba(96, 165, 250, .16);
+    border-radius: 8px;
+
+    background: #2563eb;
+
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    transition:
+        transform .15s ease,
+        background .15s ease,
+        opacity .15s ease;
+}
+
+.logs-action-btn:hover {
+    transform: translateY(-1px);
+    background: #3b82f6;
+}
+
+.logs-action-btn:disabled {
+    opacity: .55;
+    cursor: wait;
+    transform: none;
+}
+
+.logs-action-btn.secondary {
+    background: #182b47;
+    border-color: #31527d;
+}
+
+.logs-action-btn.secondary:hover {
+    background: #203857;
+}
+
+.logs-action-btn.danger {
+    background: #b91c1c;
+    border-color: rgba(248, 113, 113, .2);
+}
+
+.logs-action-btn.danger:hover {
+    background: #dc2626;
+}
+
+/* ----------------------------------------------------------
+   STATUS BAR
+   ---------------------------------------------------------- */
+
+.logs-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 10px 14px;
+
+    margin-bottom: 16px;
+
+    border: 1px solid #294875;
+    border-radius: 10px;
+
+    background: #101f35;
+}
+
+.logs-live-status {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color: #4ade80;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: .4px;
+}
+
+.logs-live-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #22c55e;
+
+    box-shadow:
+        0 0 0 3px rgba(34, 197, 94, .08),
+        0 0 9px rgba(34, 197, 94, .45);
+}
+
+.logs-updated {
+    color: #7188aa;
+
+    font-size: 10px;
+}
+
+/* ----------------------------------------------------------
+   STATISTICS
+   ---------------------------------------------------------- */
+
+.logs-stat-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin-bottom: 16px;
+}
+
+.logs-stat {
+    position: relative;
+
+    min-height: 105px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 15px;
+
+    overflow: hidden;
+
+    border: 1px solid #294875;
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #14243d,
+            #101e35
+        );
+
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, .10);
+
+    transition:
+        transform .15s ease,
+        border-color .15s ease;
+}
+
+.logs-stat:hover {
+    transform: translateY(-2px);
+    border-color: #3b5f8f;
+}
+
+.logs-stat-icon {
+    width: 43px;
+    height: 43px;
+
+    flex: 0 0 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    font-size: 17px;
+}
+
+.logs-stat.info .logs-stat-icon {
+    color: #60a5fa;
+    background: rgba(59, 130, 246, .13);
+}
+
+.logs-stat.network .logs-stat-icon {
+    color: #4ade80;
+    background: rgba(34, 197, 94, .13);
+}
+
+.logs-stat.firewall .logs-stat-icon {
+    color: #fb923c;
+    background: rgba(249, 115, 22, .13);
+}
+
+.logs-stat.device .logs-stat-icon {
+    color: #c084fc;
+    background: rgba(168, 85, 247, .13);
+}
+
+.logs-stat.error .logs-stat-icon {
+    color: #f87171;
+    background: rgba(239, 68, 68, .13);
+}
+
+.logs-stat-content {
+    min-width: 0;
+}
+
+.logs-stat-label {
+    margin-bottom: 3px;
+
+    color: #8da4c6;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: .7px;
+}
+
+.logs-stat-value {
+    color: #f8fafc;
+
+    font-size: 23px;
+    font-weight: 800;
+
+    line-height: 1;
+}
+
+.logs-stat-sub {
+    margin-top: 5px;
+
+    color: #7086a8;
+
+    font-size: 9px;
+}
+
+/* ----------------------------------------------------------
+   PANELS
+   ---------------------------------------------------------- */
+
+.logs-panel {
+    margin-bottom: 16px;
+
+    overflow: hidden;
+
+    border: 1px solid #294875;
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #14243d,
+            #101e35
+        );
+
+    box-shadow:
+        0 7px 22px rgba(0, 0, 0, .10);
+}
+
+.logs-panel-header {
+    min-height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 12px 17px;
+
+    border-bottom: 1px solid #294875;
+}
+
+.logs-panel-title {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+}
+
+.logs-panel-title-icon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: rgba(59, 130, 246, .12);
+
+    color: #60a5fa;
+
+    font-size: 14px;
+}
+
+.logs-panel-title h3 {
+    margin: 0;
+
+    color: #f1f5f9;
+
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.logs-panel-title p {
+    margin: 3px 0 0;
+
+    color: #7188aa;
+
+    font-size: 9px;
+}
+
+/* ----------------------------------------------------------
+   SEARCH
+   ---------------------------------------------------------- */
+
+.logs-filter-body {
+    padding: 15px;
+}
+
+.logs-filter-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        190px;
+
+    gap: 10px;
+}
+
+.logs-input,
+.logs-select {
+    width: 100%;
+
+    min-height: 40px;
+
+    padding: 9px 12px;
+
+    border: 1px solid #294875;
+    border-radius: 8px;
+
+    background: #0e1b30;
+
+    color: #e2e8f0;
+
+    font-family: inherit;
+
+    font-size: 11px;
+}
+
+.logs-input::placeholder {
+    color: #607899;
+}
+
+.logs-input:focus,
+.logs-select:focus {
+    outline: none;
+
+    border-color: #3b82f6;
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+/* ----------------------------------------------------------
+   TABLE
+   ---------------------------------------------------------- */
+
+.logs-table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+.logs-table {
+    width: 100%;
+
+    border-collapse: collapse;
+}
+
+.logs-table th {
+    padding: 11px 15px;
+
+    background: rgba(7, 18, 34, .30);
+
+    border-bottom: 1px solid #294875;
+
+    color: #7188aa;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: .7px;
+
+    text-align: left;
+
+    text-transform: uppercase;
+
+    white-space: nowrap;
+}
+
+.logs-table td {
+    padding: 12px 15px;
+
+    border-bottom: 1px solid rgba(41, 72, 117, .42);
+
+    color: #dbe4f0;
+
+    font-size: 10px;
+
+    vertical-align: middle;
+}
+
+.logs-table tbody tr {
+    transition: background .12s ease;
+}
+
+.logs-table tbody tr:hover {
+    background: rgba(59, 130, 246, .035);
+}
+
+.logs-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.logs-timestamp {
+    color: #7f96b8 !important;
+
+    white-space: nowrap;
+
+    font-family:
+        "JetBrains Mono",
+        "Consolas",
+        monospace;
+}
+
+.logs-message {
+    word-break: break-word;
+}
+
+.log-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 68px;
+
+    padding: 5px 8px;
+
+    border-radius: 999px;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: .35px;
+}
+
+.log-badge.info {
+    color: #60a5fa;
+    background: rgba(59, 130, 246, .11);
+}
+
+.log-badge.network {
+    color: #4ade80;
+    background: rgba(34, 197, 94, .11);
+}
+
+.log-badge.firewall {
+    color: #fb923c;
+    background: rgba(249, 115, 22, .11);
+}
+
+.log-badge.device {
+    color: #c084fc;
+    background: rgba(168, 85, 247, .11);
+}
+
+.log-badge.error {
+    color: #f87171;
+    background: rgba(239, 68, 68, .11);
+}
+
+.log-badge.warning {
+    color: #facc15;
+    background: rgba(250, 204, 21, .11);
+}
+
+.logs-empty {
+    padding: 40px 20px !important;
+
+    color: #7188aa !important;
+
+    text-align: center;
+}
+
+/* ----------------------------------------------------------
+   ALERTS
+   ---------------------------------------------------------- */
+
+.logs-alerts {
+    padding: 14px;
+}
+
+.logs-alert {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 11px 12px;
+
+    margin-bottom: 8px;
+
+    border: 1px solid rgba(41, 72, 117, .70);
+    border-radius: 9px;
+
+    background: #111f35;
+}
+
+.logs-alert:last-child {
+    margin-bottom: 0;
+}
+
+.logs-alert-icon {
+    width: 28px;
+    height: 28px;
+
+    flex: 0 0 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background: rgba(239, 68, 68, .10);
+
+    color: #f87171;
+
+    font-size: 12px;
+}
+
+.logs-alert.warning .logs-alert-icon {
+    background: rgba(245, 158, 11, .10);
+    color: #fbbf24;
+}
+
+.logs-alert.firewall .logs-alert-icon {
+    background: rgba(249, 115, 22, .10);
+    color: #fb923c;
+}
+
+.logs-alert-content {
+    min-width: 0;
+}
+
+.logs-alert-type {
+    margin-bottom: 3px;
+
+    color: #94a3b8;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: .55px;
+}
+
+.logs-alert-message {
+    color: #dbe4f0;
+
+    font-size: 10px;
+
+    line-height: 1.45;
+
+    word-break: break-word;
+}
+
+/* ----------------------------------------------------------
+   SUMMARY GRID
+   ---------------------------------------------------------- */
+
+.logs-summary-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+.logs-info-table {
+    width: 100%;
+
+    border-collapse: collapse;
+}
+
+.logs-info-table td {
+    padding: 11px 15px;
+
+    border-bottom: 1px solid rgba(41, 72, 117, .42);
+
+    font-size: 10px;
+}
+
+.logs-info-table tr:last-child td {
+    border-bottom: none;
+}
+
+.logs-info-table td:first-child {
+    color: #7188aa;
+}
+
+.logs-info-table td:last-child {
+    color: #e2e8f0;
+
+    text-align: right;
+
+    font-weight: 700;
+}
+
+/* ----------------------------------------------------------
+   TOAST
+   ---------------------------------------------------------- */
+
+.logs-toast {
+    position: fixed;
+
+    right: 24px;
+    bottom: 24px;
+
+    z-index: 9999;
+
+    max-width: 360px;
+
+    padding: 11px 15px;
+
+    border: 1px solid #31527d;
+    border-radius: 9px;
+
+    background: #142844;
+
+    color: #e2e8f0;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    box-shadow:
+        0 10px 30px rgba(0, 0, 0, .25);
+
+    opacity: 0;
+
+    transform: translateY(10px);
+
+    pointer-events: none;
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease;
+}
+
+.logs-toast.show {
+    opacity: 1;
+
+    transform: translateY(0);
+}
+
+.logs-toast.success {
+    border-color: rgba(34, 197, 94, .35);
+}
+
+.logs-toast.error {
+    border-color: rgba(239, 68, 68, .35);
+}
+
+/* ----------------------------------------------------------
+   RESPONSIVE
+   ---------------------------------------------------------- */
+
+@media (max-width: 1150px) {
+
+    .logs-stat-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    .logs-hero {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .logs-hero-actions {
+        width: 100%;
+    }
+
+    .logs-stat-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .logs-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .logs-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .logs-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .logs-hero h2 {
+        font-size: 22px;
+    }
+
+    .logs-status-bar {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .logs-hero-actions {
+        flex-direction: column;
+    }
+
+    .logs-action-btn {
+        width: 100%;
+    }
+
+}
+
+</style>
+
+
+<div class="logs-page">
+
+    <!-- ======================================================
+         HERO
+         ====================================================== -->
+
+    <section class="logs-hero">
+
+        <div class="logs-hero-left">
+
+            <div class="logs-hero-icon">
+                <i class="fa-solid fa-file-lines"></i>
+            </div>
+
+            <div>
+
+                <h2>System Logs</h2>
+
+                <p>
+                    Real-time firewall, network and system activity
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="logs-hero-actions">
+
+            <button
+                type="button"
+                class="logs-action-btn"
+                id="refreshLogs">
+
+                <i class="fa-solid fa-rotate"></i>
+
+                Refresh
+
+            </button>
+
+
+            <button
+                type="button"
+                class="logs-action-btn secondary"
+                id="downloadLogs">
+
+                <i class="fa-solid fa-download"></i>
+
+                Export
+
+            </button>
+
+
+            <button
+                type="button"
+                class="logs-action-btn danger"
+                id="clearLogs">
+
+                <i class="fa-solid fa-trash"></i>
+
+                Clear Logs
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         STATUS
+         ====================================================== -->
+
+    <div class="logs-status-bar">
+
+        <div class="logs-live-status">
+
+            <span class="logs-live-dot"></span>
+
+            LIVE LOG MONITORING
+
+        </div>
+
+        <div
+            class="logs-updated"
+            id="lastUpdated">
+
+            Last Updated: --
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================================
+         STATISTICS
+         ====================================================== -->
+
+    <section class="logs-stat-grid">
+
+        <div class="logs-stat info">
+
+            <div class="logs-stat-icon">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+
+            <div class="logs-stat-content">
+
+                <div class="logs-stat-label">
+                    INFO
+                </div>
+
+                <div
+                    class="logs-stat-value"
+                    id="infoCount">
+
+                    0
+
+                </div>
+
+                <div class="logs-stat-sub">
+                    System events
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="logs-stat network">
+
+            <div class="logs-stat-icon">
+                <i class="fa-solid fa-network-wired"></i>
+            </div>
+
+            <div class="logs-stat-content">
+
+                <div class="logs-stat-label">
+                    NETWORK
+                </div>
+
+                <div
+                    class="logs-stat-value"
+                    id="networkCount">
+
+                    0
+
+                </div>
+
+                <div class="logs-stat-sub">
+                    Network events
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="logs-stat firewall">
+
+            <div class="logs-stat-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <div class="logs-stat-content">
+
+                <div class="logs-stat-label">
+                    FIREWALL
+                </div>
+
+                <div
+                    class="logs-stat-value"
+                    id="firewallCount">
+
+                    0
+
+                </div>
+
+                <div class="logs-stat-sub">
+                    Firewall events
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="logs-stat device">
+
+            <div class="logs-stat-icon">
+                <i class="fa-solid fa-computer"></i>
+            </div>
+
+            <div class="logs-stat-content">
+
+                <div class="logs-stat-label">
+                    DEVICE
+                </div>
+
+                <div
+                    class="logs-stat-value"
+                    id="deviceCount">
+
+                    0
+
+                </div>
+
+                <div class="logs-stat-sub">
+                    Device events
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="logs-stat error">
+
+            <div class="logs-stat-icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+
+            <div class="logs-stat-content">
+
+                <div class="logs-stat-label">
+                    ERRORS
+                </div>
+
+                <div
+                    class="logs-stat-value"
+                    id="errorCount">
+
+                    0
+
+                </div>
+
+                <div class="logs-stat-sub">
+                    Error events
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         SEARCH / FILTER
+         ====================================================== -->
+
+    <section class="logs-panel">
+
+        <div class="logs-panel-header">
+
+            <div class="logs-panel-title">
+
+                <div class="logs-panel-title-icon">
+                    <i class="fa-solid fa-filter"></i>
+                </div>
+
+                <div>
+
+                    <h3>Search & Filter</h3>
+
+                    <p>
+                        Find specific firewall and system events
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="logs-filter-body">
+
+            <div class="logs-filter-grid">
+
+                <input
+                    type="text"
+                    id="searchLogs"
+                    class="logs-input"
+                    placeholder="Search by message, IP address, domain or event...">
+
+
+                <select
+                    id="logFilter"
+                    class="logs-select">
+
+                    <option value="ALL">
+                        All Log Types
+                    </option>
+
+                    <option value="INFO">
+                        INFO
+                    </option>
+
+                    <option value="NETWORK">
+                        NETWORK
+                    </option>
+
+                    <option value="FIREWALL">
+                        FIREWALL
+                    </option>
+
+                    <option value="DEVICE">
+                        DEVICE
+                    </option>
+
+                    <option value="WARNING">
+                        WARNING
+                    </option>
+
+                    <option value="ERROR">
+                        ERROR
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         LIVE LOG TABLE
+         ====================================================== -->
+
+    <section class="logs-panel">
+
+        <div class="logs-panel-header">
+
+            <div class="logs-panel-title">
+
+                <div class="logs-panel-title-icon">
+                    <i class="fa-solid fa-terminal"></i>
+                </div>
+
+                <div>
+
+                    <h3>Live Event Logs</h3>
+
+                    <p>
+                        Latest Sentinel Firewall activity
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="logs-table-wrapper">
+
+            <table class="logs-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Timestamp
+                        </th>
+
+                        <th>
+                            Type
+                        </th>
+
+                        <th>
+                            Event Message
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="logsTable">
+
+                    <tr>
+
+                        <td
+                            colspan="3"
+                            class="logs-empty">
+
+                            Loading logs...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         RECENT ALERTS
+         ====================================================== -->
+
+    <section class="logs-panel">
+
+        <div class="logs-panel-header">
+
+            <div class="logs-panel-title">
+
+                <div class="logs-panel-title-icon">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+
+                <div>
+
+                    <h3>Recent Alerts</h3>
+
+                    <p>
+                        Security-relevant log activity
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div
+            class="logs-alerts"
+            id="alertsContainer">
+
+            <div class="logs-alert">
+
+                <div class="logs-alert-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+
+                <div class="logs-alert-content">
+
+                    <div class="logs-alert-type">
+                        SYSTEM
+                    </div>
+
+                    <div class="logs-alert-message">
+                        Waiting for security alerts...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         SUMMARY
+         ====================================================== -->
+
+    <div class="logs-summary-grid">
+
+
+        <!-- LOG SUMMARY -->
+
+        <section class="logs-panel">
+
+            <div class="logs-panel-header">
+
+                <div class="logs-panel-title">
+
+                    <div class="logs-panel-title-icon">
+                        <i class="fa-solid fa-chart-column"></i>
+                    </div>
+
+                    <div>
+
+                        <h3>Log Summary</h3>
+
+                        <p>
+                            Current event distribution
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <table class="logs-info-table">
+
+                <tr>
+
+                    <td>
+                        Total Logs
+                    </td>
+
+                    <td id="totalLogs">
+                        0
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        Firewall Events
+                    </td>
+
+                    <td id="securityFirewall">
+                        0
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        Network Events
+                    </td>
+
+                    <td id="securityNetwork">
+                        0
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        Device Events
+                    </td>
+
+                    <td id="securityDevice">
+                        0
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        Errors
+                    </td>
+
+                    <td id="securityErrors">
+                        0
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </section>
+
+
+        <!-- SESSION INFORMATION -->
+
+        <section class="logs-panel">
+
+            <div class="logs-panel-header">
+
+                <div class="logs-panel-title">
+
+                    <div class="logs-panel-title-icon">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+
+                    <div>
+
+                        <h3>Logging System</h3>
+
+                        <p>
+                            Sentinel logging configuration
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <table class="logs-info-table">
+
+                <tr>
+
+                    <td>
+                        Log File
+                    </td>
+
+                    <td>
+                        sentinel.log
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        Auto Refresh
+                    </td>
+
+                    <td>
+                        Enabled
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        Refresh Rate
+                    </td>
+
+                    <td>
+                        2 Seconds
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        Status
+                    </td>
+
+                    <td style="color:#4ade80;">
+                        Monitoring
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </section>
+
+    </div>
+
+
+    <!-- ======================================================
+         FOOTER
+         ====================================================== -->
+
+    <section class="logs-panel">
+
+        <div
+            style="
+                text-align:center;
+                padding:16px;
+            ">
+
+            <strong
+                style="
+                    color:#dbeafe;
+                    font-size:11px;
+                ">
+
+                Sentinel Firewall
+
+            </strong>
+
+            <br>
+
+            <span
+                style="
+                    color:#7188aa;
+                    font-size:9px;
+                ">
+
+                Real-Time Logging & Monitoring System
+
+            </span>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- ==========================================================
+     TOAST
+     ========================================================== -->
+
+<div
+    id="logsToast"
+    class="logs-toast">
+
+</div>
+
+
+{% endblock %}

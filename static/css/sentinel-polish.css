@@ -1,0 +1,298 @@
+/* Sentinel shared visual system. Existing layouts, controls and JS hooks retained. */
+body.sentinel-ui,
+body.sentinel-login {
+    --ui-bg: #0d1420;
+    --ui-side: #101925;
+    --ui-panel: #151f2d;
+    --ui-raised: #1b2939;
+    --ui-inset: #111b28;
+    --ui-line: #2a394b;
+    --ui-text: #f1f5f9;
+    --ui-muted: #a2b1c4;
+    --ui-accent: #609bff;
+    --ui-action: #2867d9;
+    --ui-radius: 12px;
+    --ui-gap: 16px;
+    --ui-shadow: 0 3px 12px rgba(0,0,0,.14);
+    font-family: "Segoe UI", Inter, Arial, sans-serif;
+}
+body.sentinel-ui {
+    --bg-primary: var(--ui-bg);
+    --bg-secondary: var(--ui-inset);
+    --bg-card: var(--ui-panel);
+    --sidebar: var(--ui-side);
+    --topbar: var(--ui-panel);
+    --text-primary: var(--ui-text);
+    --text-secondary: var(--ui-muted);
+    --border: var(--ui-line);
+    --primary: var(--ui-action);
+    --primary-light: var(--ui-accent);
+    --radius: var(--ui-radius);
+    --shadow: var(--ui-shadow);
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    color-scheme: dark;
+}
+body.sentinel-ui.light-mode {
+    --ui-bg: #f2f5f9;
+    --ui-side: #fff;
+    --ui-panel: #fff;
+    --ui-raised: #eaf0f7;
+    --ui-inset: #f6f8fc;
+    --ui-line: #cbd6e3;
+    --ui-text: #17263a;
+    --ui-muted: #536479;
+    --ui-accent: #1e57b8;
+    --ui-action: #2563c9;
+    --ui-shadow: 0 2px 8px rgba(34,57,85,.09);
+    --bg-primary: var(--ui-bg);
+    --bg-secondary: var(--ui-inset);
+    --bg-card: var(--ui-panel);
+    --text-primary: var(--ui-text);
+    --text-secondary: var(--ui-muted);
+    --border: var(--ui-line);
+    --sidebar: var(--ui-side);
+    --topbar: var(--ui-panel);
+    color-scheme: light;
+}
+
+/* Application shell */
+.sentinel-ui .container { background: var(--ui-bg); }
+.sentinel-ui .sidebar {
+    background: var(--ui-side);
+    border-color: var(--ui-line);
+    min-height: 100vh;
+    height: 100vh;
+    overflow-y: auto;
+}
+.sentinel-ui .sidebar .logo { height: 70px; border-color: var(--ui-line); }
+.sentinel-ui .sidebar .logo h2 { font-size: 20px; letter-spacing: -.45px; font-weight: 750; }
+.sentinel-ui .sidebar nav { padding: 14px 10px; }
+.sentinel-ui .sidebar nav a {
+    min-height: 42px; gap: 10px; border-radius: 8px; font-size: 13px;
+    line-height: 1.35; font-weight: 550; border: 1px solid transparent;
+    transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.sentinel-ui .sidebar nav li.active a {
+    background: color-mix(in srgb,var(--ui-action) 22%,var(--ui-side));
+    border-color: color-mix(in srgb,var(--ui-accent) 36%,var(--ui-line));
+    color: var(--ui-text); box-shadow: none;
+}
+.sentinel-ui .sidebar nav li.active a i { color: var(--ui-accent); }
+.sentinel-ui .sidebar nav a:hover { transform: none; background: var(--ui-raised); color: var(--ui-text); }
+.sentinel-ui .sidebar nav a[aria-disabled=true] { cursor: not-allowed; }
+.sentinel-ui .main-content { background: var(--ui-bg); padding: 18px 22px 32px; }
+.sentinel-ui .main-content .topbar {
+    min-height: 56px; padding: 11px 18px; border-radius: var(--ui-radius);
+    background: var(--ui-panel); border: 1px solid var(--ui-line); box-shadow: none;
+    margin: 0 auto var(--ui-gap); max-width: 1660px;
+}
+.sentinel-ui .main-content .topbar h1 { font-size: 19px; letter-spacing: -.35px; font-weight: 700; }
+.sentinel-ui .topbar-right { gap: 12px; }
+.sentinel-ui #clock { color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+
+/* Same page framing and hierarchy on every screen */
+.sentinel-ui .main-content :is(.sentinel-dashboard,.devices-page,.firewall-page,.logs-page,.soc-page,.settings-page,.security-intelligence-page) {
+    max-width: 1660px; width: 100%; min-width: 0; margin-inline: auto; color: var(--ui-text);
+}
+.sentinel-ui .main-content .firewall-page { padding-top: 0; }
+.sentinel-ui .main-content :is(.sd-hero,.devices-header,.fw-hero,.logs-hero,.soc-hero,.settings-hero,.si-hero) {
+    background: var(--ui-panel);
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+    min-height: 104px;
+    padding: 20px 22px;
+    margin-bottom: var(--ui-gap);
+    box-shadow: none;
+    gap: 16px;
+}
+.sentinel-ui .main-content :is(.sd-hero,.logs-hero,.settings-hero)::before,
+.sentinel-ui .main-content :is(.sd-hero,.logs-hero,.settings-hero)::after { display: none; }
+.sentinel-ui .main-content :is(.sd-hero,.devices-header,.fw-hero,.logs-hero,.soc-hero,.settings-hero,.si-hero) :is(h1,h2) {
+    font-size: clamp(22px, 2vw, 27px);
+    color: var(--ui-text); line-height: 1.18; letter-spacing: -.45px; font-weight: 750;
+    overflow-wrap: anywhere;
+}
+.sentinel-ui .main-content :is(.sd-hero,.devices-header,.fw-hero,.logs-hero,.soc-hero,.settings-hero,.si-hero) :is(p,.subtitle,.settings-hero-subtitle) {
+    color: var(--ui-muted); font-size: 13px; line-height: 1.55;
+}
+.sentinel-ui .main-content :is(.sd-shield,.devices-title-icon,.logs-hero-icon,.si-hero-icon) {
+    width: 48px; height: 48px; flex: 0 0 48px; border-radius: 11px;
+    background: color-mix(in srgb,var(--ui-accent) 12%,var(--ui-panel));
+    border: 1px solid color-mix(in srgb,var(--ui-accent) 24%,var(--ui-line));
+    color: var(--ui-accent); box-shadow: none; font-size: 21px;
+}
+.sentinel-ui .main-content :is(.sd-shield i,.fw-hero h1 i) { color: var(--ui-accent); }
+.sentinel-ui .main-content .settings-hero { min-height: 0; }
+.sentinel-ui .main-content .settings-hero-meta { margin-top: 16px; }
+.sentinel-ui .main-content :is(.soc-eyebrow,.soc-kicker,.settings-eyebrow) {
+    color: var(--ui-accent); font-weight: 700; letter-spacing: .45px;
+}
+
+/* KPI cards, content panels and secondary surfaces */
+.sentinel-ui .main-content :is(.sd-kpis,.device-summary-grid,.fw-stats,.logs-stat-grid,.soc-metrics,.settings-status-grid,.si-summary-grid) {
+    gap: 14px; margin-bottom: var(--ui-gap);
+}
+.sentinel-ui .main-content :is(.sd-kpi,.device-summary-tile,.fw-stat,.logs-stat,.soc-metric,.settings-status-card,.si-stat-card) {
+    background: var(--ui-panel); border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius); box-shadow: none;
+    min-height: 96px; padding: 16px; gap: 13px;
+    transition: background-color .16s ease,border-color .16s ease;
+}
+.sentinel-ui .main-content :is(.sd-kpi,.device-summary-tile,.fw-stat,.logs-stat,.soc-metric,.settings-status-card,.si-stat-card):hover {
+    border-color: color-mix(in srgb,var(--ui-accent) 44%,var(--ui-line));
+    transform: none; box-shadow: none;
+}
+.sentinel-ui .main-content :is(.device-summary-tile,.settings-status-card,.logs-stat)::after { display: none; }
+.sentinel-ui .main-content :is(.sd-kpi-icon,.summary-icon,.logs-stat-icon,.soc-metric-icon,.settings-status-icon,.si-stat-icon) {
+    width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; font-size: 18px;
+    box-shadow: none;
+}
+.sentinel-ui .main-content :is(.summary-icon.blue,.summary-icon.purple,.soc-metric-icon.blue,.soc-metric-icon.purple,.si-score-icon) {
+    color: var(--ui-accent); background: color-mix(in srgb,var(--ui-accent) 13%,var(--ui-panel));
+}
+.sentinel-ui .main-content :is(.summary-icon.green,.soc-metric-icon.green) {
+    color: #4ade80; background: rgba(34,197,94,.13);
+}
+.sentinel-ui .main-content .summary-icon.red { color: #fda4af; background: rgba(244,63,94,.13); }
+.sentinel-ui .main-content .soc-metric-icon.orange { color: #fbbf24; background: rgba(245,158,11,.13); }
+.sentinel-ui .main-content :is(.sd-kpi-label,.summary-label,.fw-stat label,.logs-stat-label,.soc-metric span,.settings-status-label,.si-stat-label) {
+    color: var(--ui-muted); font-size: 11px; font-weight: 700; letter-spacing: .35px; line-height: 1.35;
+}
+.sentinel-ui .main-content :is(.sd-kpi-value,.summary-content strong,.fw-stat strong,.logs-stat-value,.soc-metric strong,.settings-status-value,.si-stat-value) {
+    color: var(--ui-text); font-weight: 750; font-size: clamp(21px,1.8vw,26px);
+    line-height: 1.2; letter-spacing: -.5px; font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.sentinel-ui .main-content :is(.sd-kpi-sub,.summary-content small,.logs-stat-sub,.soc-metric small,.settings-status-sub,.si-stat-description) {
+    color: var(--ui-muted); font-size: 11px; line-height: 1.45;
+}
+.sentinel-ui .main-content :is(.sd-panel,.devices-status-bar,.device-tile,.device-modal-card,.fw-panel,.category-card,.logs-panel,.logs-status-bar,.soc-panel,.soc-device-card,.settings-panel,.settings-toolbar,.settings-health-card,.si-panel,.si-subpanel,.si-attack-card,.si-explorer) {
+    background: var(--ui-panel); border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius); box-shadow: none;
+}
+.sentinel-ui .main-content :is(.sd-panel,.fw-panel,.logs-panel,.soc-panel,.settings-panel,.si-panel) { margin-bottom: var(--ui-gap); }
+.sentinel-ui .main-content :is(.sd-panel-header,.fw-head,.logs-panel-header,.si-panel-header,.settings-panel .panel-header) {
+    background: transparent; padding: 15px 18px; min-height: 0;
+    border-bottom: 1px solid var(--ui-line);
+}
+.sentinel-ui .main-content :is(.sd-panel-title,.fw-head h3,.logs-panel-title h3,.soc-panel-head h3,.settings-panel .panel-header h3,.si-panel-heading h2) {
+    color: var(--ui-text); font-size: 15px; font-weight: 700; letter-spacing: -.1px;
+}
+.sentinel-ui .main-content :is(.fw-head p,.fw-help,.si-panel-heading p,.logs-panel-title p,.category-card p,.si-data-note,.soc-last-update) {
+    color: var(--ui-muted); font-size: 12px; line-height: 1.5;
+}
+.sentinel-ui .main-content :is(.sd-traffic-stat,.sd-security-item,.sd-interface,.device-meta-item,.device-stat,.category-add,.soc-node,.soc-device-stat,.settings-meta-item) {
+    background: var(--ui-inset); border-color: var(--ui-line); border-radius: 9px;
+}
+.sentinel-ui .main-content :is(.sd-traffic-stat span,.sd-security-item span,.sd-health-info span,.sd-interface-address,.device-meta-label,.device-stat-label,.settings-meta-label,.si-site-ip) {
+    color: var(--ui-muted);
+}
+.sentinel-ui .main-content :is(.sd-traffic-stat strong,.sd-health-info strong,.sd-interface-name,.device-name,.category-card h4,.category-add label,.website-form label,.settings-meta-value,.si-site-name) {
+    color: var(--ui-text);
+}
+.sentinel-ui .main-content :is(.sd-main-grid,.sd-lower-grid,.device-grid,.fw-grid,.category-grid,.soc-devices-grid,.settings-two-column,.si-analysis-grid,.si-lower-grid) { gap: var(--ui-gap); }
+.sentinel-ui .main-content .sd-bar { background: var(--ui-inset); }
+.sentinel-ui .main-content .sd-bar-fill { border-radius: 4px; transition: width .28s ease; }
+.sentinel-ui .main-content .sd-download { background: #478bf0; }
+.sentinel-ui .main-content .sd-upload { background: #2ca383; }
+.sentinel-ui .main-content .website-blocker { background: var(--ui-panel); }
+.sentinel-ui .main-content .category-card summary:hover { background: var(--ui-raised); }
+.sentinel-ui .main-content :is(.device-tile,.settings-panel,.settings-health-card,.category-card):hover {
+    transform: none; box-shadow: none; border-color: color-mix(in srgb,var(--ui-accent) 35%,var(--ui-line));
+}
+
+/* Consistent interactive surfaces; semantic red/green/amber actions retained */
+.sentinel-ui :is(button,.btn,.fw-btn,.logs-action-btn,.si-refresh-button,.device-action-btn) {
+    font-family: inherit; border-radius: 8px; box-shadow: none;
+    transition: background-color .15s ease,color .15s ease,border-color .15s ease,filter .15s ease;
+}
+.sentinel-ui :is(button,.btn,.fw-btn,.logs-action-btn,.si-refresh-button,.device-action-btn):hover { transform: none; }
+.sentinel-ui :is(.fw-blue,.category-block-all,.category-expanded [data-action=toggle-site][data-blocked=false]) {
+    background: var(--ui-action); border-color: var(--ui-action); color: #fff;
+}
+.sentinel-ui :is(.fw-green,.category-unblock-all,.category-expanded [data-action=toggle-site][data-blocked=true]) {
+    background: #146b55; border-color: #23836c; color: #e0fff3;
+}
+.sentinel-ui .fw-amber { background: #7d4f20; border-color: #a47238; }
+.sentinel-ui .fw-rose { background: #783348; border-color: #a14d67; }
+.sentinel-ui :is(.fw-purple,.fw-cyan) { background: var(--ui-raised); border-color: var(--ui-line); color: var(--ui-text); }
+.sentinel-ui .main-content :is(.fw-input,.logs-input,.logs-select,.settings-select,.security-field input) {
+    background: var(--ui-inset); border: 1px solid var(--ui-line); color: var(--ui-text);
+    border-radius: 8px; font-family: inherit;
+}
+.sentinel-ui :is(button,a,input,select,textarea,summary):focus-visible,
+.sentinel-login :is(button,a,input):focus-visible {
+    outline: 2px solid var(--ui-accent); outline-offset: 2px;
+}
+.sentinel-ui .main-content :is(.fw-table th,.logs-table th,.soc-table th,.security-events-table th) {
+    background: var(--ui-inset); color: var(--ui-muted); border-color: var(--ui-line);
+    font-weight: 700; font-size: 11px; letter-spacing: .25px;
+}
+.sentinel-ui .main-content :is(.fw-table td,.logs-table td,.soc-table td,.security-events-table td) {
+    border-color: var(--ui-line); color: var(--ui-text);
+}
+.sentinel-ui .main-content :is(.fw-table,.logs-table,.soc-table,.security-events-table) tbody tr:hover { background: var(--ui-raised); }
+
+/* Text-derived state classes; no changes to the protection engine. */
+.sentinel-ui .main-content :is(.sd-live,.sd-badge).ui-warning {
+    background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.35); color: #fbbf24;
+}
+.sentinel-ui .main-content :is(.sd-live,.sd-badge).ui-offline {
+    background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.32); color: #fca5a5;
+}
+.sentinel-ui .main-content .sd-live.ui-offline .sd-live-dot { background: #f87171; box-shadow: none; }
+.sentinel-ui .main-content .sd-live.ui-warning .sd-live-dot { background: #fbbf24; box-shadow: none; }
+.sentinel-ui .main-content .sd-live:not(.ui-offline):not(.ui-warning) .sd-live-dot { box-shadow: none; }
+.sentinel-ui .main-content #hotspot-devices {
+    background: var(--ui-panel) !important; color: var(--ui-text) !important;
+    border-color: var(--ui-line) !important; max-width: 1660px; margin-inline: auto !important;
+    border-radius: var(--ui-radius) !important;
+}
+.sentinel-ui .main-content #hotspot-devices p { color: var(--ui-muted) !important; }
+
+/* Login: same palette, less glow, no layout or credential-flow change. */
+body.sentinel-login { background: var(--ui-bg); color: var(--ui-text); overflow-y: auto; padding: 24px 0; color-scheme: dark; }
+body.sentinel-login::before { opacity: .45; }
+.sentinel-login .glow { display: none; }
+.sentinel-login .login-card {
+    background: var(--ui-panel); border: 1px solid var(--ui-line);
+    border-radius: 16px; box-shadow: 0 16px 40px rgba(0,0,0,.22);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.sentinel-login .shield { background: var(--ui-action); border-radius: 16px; box-shadow: none; }
+.sentinel-login .shield:hover { transform: none; box-shadow: none; }
+.sentinel-login .brand h1 { letter-spacing: 1px; }
+.sentinel-login .brand h1 span { color: var(--ui-accent); }
+.sentinel-login .brand p,.sentinel-login .security-status { color: var(--ui-muted); }
+.sentinel-login .login-button { background: var(--ui-action); box-shadow: none; border-radius: 8px; }
+.sentinel-login .login-button:hover { background: #3679ea; box-shadow: none; transform: none; }
+.sentinel-login .login-form input { border-color: var(--ui-line); color: var(--ui-text); }
+.sentinel-login .login-footer { border-color: var(--ui-line); }
+.sentinel-login .security-status .status-dot { background: var(--ui-accent); animation: none; box-shadow: none; }
+
+/* Narrow screens: retain existing responsive grids, soften shell spacing. */
+@media(max-width:1100px) {
+    .sentinel-ui .main-content { padding: 14px 16px 26px; }
+}
+@media(max-width:850px) {
+    .sentinel-ui .sidebar { height: auto; min-height: auto; overflow: visible; }
+    .sentinel-ui .sidebar nav { padding: 8px 10px; }
+    .sentinel-ui .sidebar nav ul { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+    .sentinel-ui .sidebar nav li { flex: 0 0 auto; }
+    .sentinel-ui .main-content { padding: 12px; }
+    .sentinel-ui .main-content :is(.sd-hero,.devices-header,.fw-hero,.logs-hero,.soc-hero,.settings-hero,.si-hero) { padding: 16px; flex-wrap: wrap; }
+}
+@media(max-width:520px) {
+    .sentinel-ui .main-content :is(.sd-kpis,.device-summary-grid,.fw-stats,.logs-stat-grid,.soc-metrics,.settings-status-grid,.si-summary-grid) {
+        grid-template-columns: minmax(0,1fr) !important;
+    }
+    .sentinel-ui .main-content :is(.sd-hero-left,.devices-title-row,.logs-hero-left,.si-hero-content) { min-width: 0; gap: 10px; }
+    .sentinel-ui .main-content .devices-header-actions { flex-wrap: wrap; }
+    .sentinel-ui .main-content .fw-hero h1 { font-size: 22px; }
+    .sentinel-ui .main-content .fw-input-row { flex-wrap: wrap; }
+    .sentinel-ui .main-content .fw-input-row .fw-btn { width: 100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .sentinel-ui *, .sentinel-login * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

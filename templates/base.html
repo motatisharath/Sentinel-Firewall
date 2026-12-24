@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Sentinel Firewall | {% block title %}{% endblock %}
+    </title>
+
+    {% if page == "dashboard" %}
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/dashboard.css') }}">
+    {% endif %}
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+
+    {% if page == "monitoring" %}
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/monitoring.css') }}">
+
+    {% endif %}
+
+    {% if page == "settings" %}
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/settings.css') }}">
+
+    {% endif %}
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sentinel-polish.css') }}">
+</head>
+
+
+<body class="sentinel-ui">
+
+<div class="container">
+
+
+    <!-- ==================================================
+                         SIDEBAR
+    =================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <h2>Sentinel</h2>
+
+        </div>
+
+
+        <nav>
+
+            <ul>
+
+
+                <!-- Dashboard -->
+
+                <li class="{% if page=='dashboard' %}active{% endif %}">
+
+                    <a href="/">
+
+                        <i class="fa-solid fa-house"></i>
+
+                        Dashboard
+
+                    </a>
+
+                </li>
+
+
+                <!-- Devices -->
+
+                <li class="{% if page=='devices' %}active{% endif %}">
+
+                    <a href="/devices">
+
+                        <i class="fa-solid fa-computer"></i>
+
+                        Devices
+
+                    </a>
+
+                </li>
+
+
+                <!-- Firewall -->
+
+                <li class="{% if page=='firewall' %}active{% endif %}">
+
+                    <a href="/firewall">
+
+                        <i class="fa-solid fa-shield-halved"></i>
+
+                        Firewall
+
+                    </a>
+
+                </li>
+
+
+                <!-- Monitoring -->
+
+                <li class="{% if page=='monitoring' %}active{% endif %}">
+
+                    <a href="/monitoring">
+
+                        <i class="fa-solid fa-chart-line"></i>
+
+                        Monitoring
+
+                    </a>
+
+                </li>
+
+
+                <!-- Logs -->
+
+                <li class="{% if page=='logs' %}active{% endif %}">
+
+                    <a href="/logs">
+
+                        <i class="fa-solid fa-file-lines"></i>
+
+                        Logs
+
+                    </a>
+
+                </li>
+
+
+                <!-- Settings -->
+
+                <li class="{% if page=='settings' %}active{% endif %}">
+
+                    <a href="/settings">
+
+                        <i class="fa-solid fa-gear"></i>
+
+                        Settings
+
+                    </a>
+
+                </li>
+
+
+                <!-- Security Intelligence -->
+
+                <li class="{% if page=='security_intelligence' %}active{% endif %}">
+
+                    <a href="/security-intelligence">
+
+                        <i class="fa-solid fa-robot"></i>
+
+                        Security Intelligence
+
+                    </a>
+
+                </li>
+
+
+            </ul>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- ==================================================
+                       MAIN CONTENT
+    =================================================== -->
+
+    <main class="main-content">
+
+
+        <!-- ==================================================
+                              TOP BAR
+        =================================================== -->
+
+        <header class="topbar">
+
+
+            <div>
+
+                <h1>
+
+                    Sentinel Firewall
+
+                </h1>
+
+            </div>
+
+
+            <div class="topbar-right">
+
+
+                <!-- Clock -->
+
+                <span id="clock"></span>
+
+
+                <!-- Admin User -->
+
+                <span class="admin-user">
+
+                    <i class="fa-solid fa-user-shield"></i>
+
+                    {{ session.get("admin_username", "admin") }}
+
+                </span>
+
+
+                <!-- Logout -->
+
+                <a
+                    href="{{ url_for('main.logout') }}"
+                    class="btn logout-btn"
+                >
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    Logout
+
+                </a>
+
+
+            </div>
+
+        </header>
+
+
+        <!-- ==================================================
+                         PAGE CONTENT
+        =================================================== -->
+
+        {% block content %}
+
+        {% endblock %}
+
+
+    </main>
+
+</div>
+
+
+<!-- ==================================================
+                       JAVASCRIPT
+================================================== -->
+
+
+<!-- Common Clock -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        function updateClock() {
+
+            const clock =
+                document.getElementById("clock");
+
+            if (!clock) {
+                return;
+            }
+
+            clock.textContent =
+                new Date().toLocaleTimeString();
+
+        }
+
+        updateClock();
+
+        setInterval(
+            updateClock,
+            1000
+        );
+
+    }
+);
+
+</script>
+
+
+<!-- Dashboard -->
+
+{% if page == "dashboard" %}
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+{% endif %}
+
+
+<!-- Monitoring -->
+
+{% if page == "monitoring" %}
+
+<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>
+
+{% endif %}
+
+
+<!-- Logs -->
+
+{% if page == "logs" %}
+
+<script src="{{ url_for('static', filename='js/logs.js') }}"></script>
+
+{% endif %}
+
+
+<!-- Devices -->
+
+{% if page == "devices" %}
+
+<script src="{{ url_for('static', filename='js/devices.js') }}"></script>
+
+{% endif %}
+
+
+<!-- Firewall -->
+
+{% if page == "firewall" %}
+
+<script src="{{ url_for('static', filename='js/firewall.js') }}"></script>
+
+{% endif %}
+
+
+<!-- Settings -->
+
+{% if page == "settings" %}
+
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+
+{% endif %}
+
+
+<!-- Security Intelligence -->
+
+{% if page == "security_intelligence" %}
+
+<script src="{{ url_for('static', filename='js/security_intelligence.js') }}"></script>
+
+{% endif %}
+
+
+    <script src="{{ url_for('static', filename='js/sentinel-polish.js') }}"></script>
+</body>
+
+</html>

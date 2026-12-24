@@ -1,0 +1,837 @@
+/* ==========================================================
+   SENTINEL FIREWALL
+   DASHBOARD UI
+   Dashboard-only styling
+========================================================== */
+
+.sentinel-dashboard {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+    box-sizing: border-box;
+}
+
+/* ==========================================================
+   HERO
+========================================================== */
+
+.sentinel-dashboard .dashboard-hero {
+    position: relative;
+    min-height: 135px;
+    padding: 28px 30px;
+    margin-bottom: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background:
+        linear-gradient(
+            135deg,
+            #172554 0%,
+            #13203b 48%,
+            #0f172a 100%
+        );
+
+    border: 1px solid rgba(59,130,246,.30);
+    border-radius: 18px;
+
+    overflow: hidden;
+    box-sizing: border-box;
+
+    box-shadow:
+        0 14px 35px rgba(0,0,0,.22);
+}
+
+.sentinel-dashboard .dashboard-hero::after {
+    content: "";
+    position: absolute;
+
+    width: 190px;
+    height: 190px;
+
+    right: -65px;
+    top: -80px;
+
+    border-radius: 50%;
+
+    background: rgba(37,99,235,.16);
+
+    pointer-events: none;
+}
+
+.sentinel-dashboard .hero-content {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    min-width: 0;
+}
+
+.sentinel-dashboard .hero-shield {
+    width: 64px;
+    height: 64px;
+
+    flex: 0 0 64px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 16px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #2563eb,
+            #1d4ed8
+        );
+
+    border: 1px solid rgba(147,197,253,.25);
+
+    box-shadow:
+        0 10px 25px rgba(37,99,235,.30);
+}
+
+.sentinel-dashboard .hero-shield i {
+    font-size: 31px;
+    color: #fff;
+}
+
+.sentinel-dashboard .hero-title {
+    min-width: 0;
+}
+
+.sentinel-dashboard .hero-title h1,
+.sentinel-dashboard .hero-title h2 {
+    margin: 0;
+
+    color: #f8fafc;
+
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 800;
+
+    line-height: 1.1;
+}
+
+.sentinel-dashboard .hero-title p {
+    margin: 7px 0 0;
+
+    color: #94a3b8;
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.sentinel-dashboard .hero-status {
+    position: relative;
+    z-index: 3;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 9px 14px;
+
+    border-radius: 999px;
+
+    background: rgba(34,197,94,.09);
+    border: 1px solid rgba(34,197,94,.20);
+
+    color: #4ade80;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: .5px;
+    text-transform: uppercase;
+
+    white-space: nowrap;
+}
+
+.sentinel-dashboard .live-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #22c55e;
+
+    box-shadow:
+        0 0 0 4px rgba(34,197,94,.10),
+        0 0 12px rgba(34,197,94,.65);
+}
+
+/* ==========================================================
+   KPI ROW
+========================================================== */
+
+.sentinel-dashboard .dashboard-kpis {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+
+    margin-bottom: 18px;
+}
+
+.sentinel-dashboard .dashboard-kpis > * {
+    min-width: 0;
+}
+
+.sentinel-dashboard .kpi-card {
+    position: relative;
+
+    min-height: 105px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 18px;
+
+    box-sizing: border-box;
+
+    background: #111c30;
+
+    border: 1px solid #263752;
+
+    border-radius: 15px;
+
+    overflow: hidden;
+
+    transition:
+        transform .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.sentinel-dashboard .kpi-card:hover {
+    transform: translateY(-2px);
+
+    border-color: rgba(59,130,246,.45);
+
+    box-shadow:
+        0 10px 25px rgba(0,0,0,.20);
+}
+
+.sentinel-dashboard .kpi-icon {
+    width: 46px;
+    height: 46px;
+
+    flex: 0 0 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    font-size: 19px;
+}
+
+.sentinel-dashboard .kpi-icon.blue {
+    color: #60a5fa;
+    background: rgba(37,99,235,.16);
+}
+
+.sentinel-dashboard .kpi-icon.green {
+    color: #4ade80;
+    background: rgba(34,197,94,.14);
+}
+
+.sentinel-dashboard .kpi-icon.orange {
+    color: #fb923c;
+    background: rgba(249,115,22,.14);
+}
+
+.sentinel-dashboard .kpi-icon.red {
+    color: #f87171;
+    background: rgba(239,68,68,.14);
+}
+
+.sentinel-dashboard .kpi-top {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+
+    min-width: 0;
+}
+
+.sentinel-dashboard .kpi-label {
+    color: #94a3b8;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: .65px;
+    text-transform: uppercase;
+}
+
+.sentinel-dashboard .kpi-value {
+    color: #f8fafc;
+
+    font-size: 25px;
+    font-weight: 800;
+
+    line-height: 1.05;
+
+    white-space: nowrap;
+}
+
+.sentinel-dashboard .kpi-sub {
+    margin-top: 6px;
+
+    color: #64748b;
+
+    font-size: 10px;
+    line-height: 1.3;
+}
+
+/* ==========================================================
+   MAIN TWO-COLUMN AREA
+========================================================== */
+
+.sentinel-dashboard .dashboard-columns {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.7fr)
+        minmax(320px, .9fr);
+
+    gap: 18px;
+
+    margin-bottom: 18px;
+
+    align-items: stretch;
+}
+
+/* ==========================================================
+   PANELS
+========================================================== */
+
+.sentinel-dashboard .dashboard-panel {
+    min-width: 0;
+
+    background: #111c30;
+
+    border: 1px solid #263752;
+
+    border-radius: 16px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 8px 24px rgba(0,0,0,.14);
+}
+
+.sentinel-dashboard .dashboard-panel-header {
+    min-height: 58px;
+
+    padding: 15px 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid #263752;
+
+    box-sizing: border-box;
+}
+
+.sentinel-dashboard .dashboard-panel-header h3 {
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #f1f5f9;
+
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.sentinel-dashboard .dashboard-panel-header h3 i {
+    color: #60a5fa;
+}
+
+.sentinel-dashboard .panel-badge {
+    padding: 5px 9px;
+
+    border-radius: 999px;
+
+    background: rgba(37,99,235,.12);
+
+    color: #60a5fa;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+/* ==========================================================
+   NETWORK TRAFFIC
+========================================================== */
+
+.sentinel-dashboard .traffic-body {
+    padding: 18px;
+}
+
+.sentinel-dashboard .traffic-item {
+    margin-bottom: 17px;
+}
+
+.sentinel-dashboard .traffic-item:last-child {
+    margin-bottom: 20px;
+}
+
+.sentinel-dashboard .traffic-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 8px;
+
+    color: #94a3b8;
+
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.sentinel-dashboard .traffic-value {
+    color: #e2e8f0;
+
+    font-weight: 750;
+}
+
+.sentinel-dashboard .traffic-track {
+    width: 100%;
+    height: 7px;
+
+    overflow: hidden;
+
+    background: #091426;
+
+    border-radius: 999px;
+}
+
+.sentinel-dashboard .traffic-fill {
+    height: 100%;
+
+    border-radius: inherit;
+
+    transition: width .4s ease;
+}
+
+.sentinel-dashboard .download-fill {
+    background:
+        linear-gradient(
+            90deg,
+            #2563eb,
+            #38bdf8
+        );
+}
+
+.sentinel-dashboard .upload-fill {
+    background:
+        linear-gradient(
+            90deg,
+            #16a34a,
+            #22c55e
+        );
+}
+
+.sentinel-dashboard .traffic-total {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0,1fr));
+
+    gap: 10px;
+
+    margin-top: 8px;
+}
+
+.sentinel-dashboard .traffic-stat {
+    min-width: 0;
+
+    padding: 13px 14px;
+
+    background: #162238;
+
+    border: 1px solid #2a3b57;
+
+    border-radius: 11px;
+}
+
+.sentinel-dashboard .traffic-stat span {
+    display: block;
+
+    color: #64748b;
+
+    font-size: 9px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: .45px;
+}
+
+.sentinel-dashboard .traffic-stat strong {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #f1f5f9;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* ==========================================================
+   SECURITY POSTURE
+========================================================== */
+
+.sentinel-dashboard .security-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0,1fr));
+
+    gap: 10px;
+
+    padding: 16px;
+}
+
+.sentinel-dashboard .security-stat {
+    min-height: 82px;
+
+    padding: 14px;
+
+    box-sizing: border-box;
+
+    border-radius: 12px;
+
+    background: #162238;
+
+    border: 1px solid #2a3b57;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.sentinel-dashboard .security-stat span {
+    color: #7f8ea6;
+
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.sentinel-dashboard .security-stat strong {
+    margin-top: 5px;
+
+    color: #f8fafc;
+
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.sentinel-dashboard .security-stat.danger {
+    border-color: rgba(239,68,68,.28);
+    background: rgba(127,29,29,.12);
+}
+
+.sentinel-dashboard .security-stat.danger strong {
+    color: #f87171;
+}
+
+.sentinel-dashboard .security-stat.safe {
+    border-color: rgba(34,197,94,.22);
+    background: rgba(20,83,45,.12);
+}
+
+.sentinel-dashboard .security-stat.safe strong {
+    color: #4ade80;
+}
+
+.sentinel-dashboard .security-message {
+    margin: 0 16px 16px;
+
+    padding: 11px 13px;
+
+    border-radius: 9px;
+
+    background: rgba(37,99,235,.08);
+    border: 1px solid rgba(59,130,246,.18);
+
+    color: #93c5fd;
+
+    font-size: 11px;
+}
+
+/* ==========================================================
+   SYSTEM HEALTH + INTERFACES
+========================================================== */
+
+.sentinel-dashboard .health-list {
+    padding: 4px 18px 12px;
+}
+
+.sentinel-dashboard .health-row {
+    min-height: 57px;
+
+    display: grid;
+
+    grid-template-columns:
+        36px minmax(0,1fr) auto;
+
+    align-items: center;
+
+    gap: 11px;
+
+    border-bottom: 1px solid rgba(51,65,85,.65);
+}
+
+.sentinel-dashboard .health-row:last-child {
+    border-bottom: none;
+}
+
+.sentinel-dashboard .health-icon {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: rgba(37,99,235,.12);
+
+    color: #60a5fa;
+
+    font-size: 13px;
+}
+
+.sentinel-dashboard .health-info {
+    min-width: 0;
+}
+
+.sentinel-dashboard .health-info strong {
+    display: block;
+
+    color: #e2e8f0;
+
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.sentinel-dashboard .health-info span {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #64748b;
+
+    font-size: 10px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sentinel-dashboard .health-state {
+    color: #64748b;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+}
+
+.sentinel-dashboard .health-state.good {
+    color: #4ade80;
+}
+
+/* ==========================================================
+   INTERFACES
+========================================================== */
+
+.sentinel-dashboard .interface-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0,1fr));
+
+    gap: 10px;
+
+    padding: 16px;
+}
+
+.sentinel-dashboard .interface-grid > * {
+    min-width: 0;
+}
+
+.sentinel-dashboard .interface-card {
+    min-height: 82px;
+
+    padding: 13px;
+
+    box-sizing: border-box;
+
+    background: #162238;
+
+    border: 1px solid #2a3b57;
+
+    border-radius: 11px;
+}
+
+.sentinel-dashboard .interface-card:hover {
+    border-color: rgba(59,130,246,.40);
+}
+
+.sentinel-dashboard .interface-card strong {
+    display: block;
+
+    color: #e2e8f0;
+
+    font-size: 12px;
+}
+
+.sentinel-dashboard .interface-card span {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #64748b;
+
+    font-size: 10px;
+}
+
+.sentinel-dashboard .interface-card .interface-status {
+    color: #4ade80;
+
+    font-weight: 750;
+}
+
+/* ==========================================================
+   SECURITY EVENTS
+========================================================== */
+
+.sentinel-dashboard .security-logs {
+    padding: 4px 18px 16px;
+}
+
+.sentinel-dashboard .security-logs > * {
+    padding: 12px 0;
+
+    border-bottom: 1px solid rgba(51,65,85,.65);
+}
+
+.sentinel-dashboard .security-logs > *:last-child {
+    border-bottom: none;
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 1150px) {
+
+    .sentinel-dashboard .dashboard-kpis {
+        grid-template-columns:
+            repeat(2, minmax(0,1fr));
+    }
+
+    .sentinel-dashboard .dashboard-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+
+    .sentinel-dashboard {
+        padding-bottom: 20px;
+    }
+
+    .sentinel-dashboard .dashboard-hero {
+        min-height: auto;
+
+        padding: 22px;
+
+        align-items: flex-start;
+    }
+
+    .sentinel-dashboard .hero-content {
+        align-items: flex-start;
+    }
+
+    .sentinel-dashboard .hero-status {
+        display: none;
+    }
+
+    .sentinel-dashboard .hero-shield {
+        width: 50px;
+        height: 50px;
+        flex-basis: 50px;
+    }
+
+    .sentinel-dashboard .hero-shield i {
+        font-size: 23px;
+    }
+
+    .sentinel-dashboard .hero-title h1,
+    .sentinel-dashboard .hero-title h2 {
+        font-size: 24px;
+    }
+
+    .sentinel-dashboard .dashboard-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .sentinel-dashboard .traffic-total {
+        grid-template-columns: 1fr;
+    }
+
+    .sentinel-dashboard .security-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .sentinel-dashboard .dashboard-hero {
+        padding: 18px;
+    }
+
+    .sentinel-dashboard .hero-content {
+        gap: 12px;
+    }
+
+    .sentinel-dashboard .hero-title h1,
+    .sentinel-dashboard .hero-title h2 {
+        font-size: 21px;
+    }
+
+    .sentinel-dashboard .hero-title p {
+        font-size: 11px;
+    }
+
+    .sentinel-dashboard .security-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sentinel-dashboard .interface-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,714 @@
+{% extends "base.html" %}
+
+{% block title %}
+Monitoring
+{% endblock %}
+
+{% block content %}
+
+
+<!-- ======================================
+        PAGE HEADER
+======================================= -->
+
+<div class="flex space-between align-center">
+
+    <div>
+
+        <h2>System Monitoring</h2>
+
+        <p class="subtitle">
+
+            Live monitoring of system resources
+            and network traffic.
+
+        </p>
+
+    </div>
+
+    <button
+        class="btn"
+        id="refreshMonitoring">
+
+        <i class="fa-solid fa-arrows-rotate"></i>
+
+        Refresh
+
+    </button>
+
+</div>
+
+
+
+<!-- ======================================
+        STATUS CARDS
+======================================= -->
+
+<div class="cards mt-30">
+
+
+    <!-- CPU -->
+
+    <div class="card">
+
+        <div class="card-icon blue">
+
+            <i class="fa-solid fa-microchip"></i>
+
+        </div>
+
+        <div class="card-info">
+
+            <h4>CPU Usage</h4>
+
+            <h2 id="cpuCard">
+
+                {{ system.cpu }}%
+
+            </h2>
+
+            <small>
+
+                Updates every 2 seconds
+
+            </small>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- RAM -->
+
+    <div class="card">
+
+        <div class="card-icon green">
+
+            <i class="fa-solid fa-memory"></i>
+
+        </div>
+
+        <div class="card-info">
+
+            <h4>RAM Usage</h4>
+
+            <h2 id="ramCard">
+
+                {{ system.ram }}%
+
+            </h2>
+
+            <small id="ramDetails">
+
+                {{ system.ram_used }} GB /
+                {{ system.ram_total }} GB
+
+            </small>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Disk -->
+
+    <div class="card">
+
+        <div class="card-icon orange">
+
+            <i class="fa-solid fa-hard-drive"></i>
+
+        </div>
+
+        <div class="card-info">
+
+            <h4>Disk Usage</h4>
+
+            <h2 id="diskCard">
+
+                {{ system.disk }}%
+
+            </h2>
+
+            <small id="diskDetails">
+
+                {{ system.disk_used }} GB /
+                {{ system.disk_total }} GB
+
+            </small>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Interfaces -->
+
+    <div class="card">
+
+        <div class="card-icon red">
+
+            <i class="fa-solid fa-network-wired"></i>
+
+        </div>
+
+        <div class="card-info">
+
+            <h4>Interfaces</h4>
+
+            <h2 id="interfaceCount">
+
+                {{ system.interfaces|length }}
+
+            </h2>
+
+            <small>
+
+                Active Interfaces
+
+            </small>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ======================================
+        RESOURCE USAGE
+======================================= -->
+
+<div class="panel mt-30">
+
+    <div class="panel-header">
+
+        <h3>
+
+            <i class="fa-solid fa-heart-pulse"></i>
+
+            Resource Usage
+
+        </h3>
+
+    </div>
+
+
+    <table class="info-table">
+
+        <tr>
+
+            <td>CPU Usage</td>
+
+            <td id="cpuPercent">
+
+                {{ system.cpu }} %
+
+            </td>
+
+        </tr>
+
+
+        <tr>
+
+            <td>RAM Usage</td>
+
+            <td id="ramPercent">
+
+                {{ system.ram }} %
+
+            </td>
+
+        </tr>
+
+
+        <tr>
+
+            <td>Disk Usage</td>
+
+            <td id="diskPercent">
+
+                {{ system.disk }} %
+
+            </td>
+
+        </tr>
+
+
+        <tr>
+
+            <td>Hostname</td>
+
+            <td id="hostname">
+
+                {{ system.hostname }}
+
+            </td>
+
+        </tr>
+
+
+        <tr>
+
+            <td>Operating System</td>
+
+            <td id="osName">
+
+                {{ system.os }}
+
+            </td>
+
+        </tr>
+
+
+        <tr>
+
+            <td>Internet</td>
+
+            <td id="internetStatus">
+
+                {{ system.internet }}
+
+            </td>
+
+        </tr>
+
+    </table>
+
+</div>
+
+
+
+<!-- ======================================
+        TOP NETWORK TRAFFIC
+======================================= -->
+
+<div class="panel mt-30">
+
+    <div class="panel-header">
+
+        <div>
+
+            <h3>
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Top Network Traffic
+
+            </h3>
+
+            <p class="subtitle">
+
+                Live traffic captured from the network interface.
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <span class="online">
+
+                <i class="fa-solid fa-circle"></i>
+
+                Live
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div style="overflow-x:auto;">
+
+        <table class="device-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Domain</th>
+
+                    <th>IP Address</th>
+
+                    <th>Protocol</th>
+
+                    <th>Port</th>
+
+                    <th>Packets</th>
+
+                    <th>Bytes</th>
+
+                    <th>Direction</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="trafficTable">
+
+                <tr>
+
+                    <td
+                        colspan="7"
+                        style="text-align:center;">
+
+                        Waiting for network traffic...
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+
+<!-- ======================================
+        NETWORK PACKET SUMMARY
+======================================= -->
+
+<div class="cards mt-30">
+
+
+    <!-- Total Packets -->
+
+    <div class="card">
+
+        <div class="card-icon blue">
+
+            <i class="fa-solid fa-boxes-stacked"></i>
+
+        </div>
+
+        <div class="card-info">
+
+            <h4>Packets Captured</h4>
+
+            <h2 id="packetCount">
+
+                0
+
+            </h2>
+
+            <small>
+
+                Live packet counter
+
+            </small>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Active Flows -->
+
+    <div class="card">
+
+        <div class="card-icon green">
+
+            <i class="fa-solid fa-diagram-project"></i>
+
+        </div>
+
+        <div class="card-info">
+
+            <h4>Active Traffic Flows</h4>
+
+            <h2 id="flowCount">
+
+                0
+
+            </h2>
+
+            <small>
+
+                Unique IP / protocol / port flows
+
+            </small>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ======================================
+        NETWORK INTERFACES
+======================================= -->
+
+<div class="dashboard-grid mt-30">
+
+
+    <!-- Interfaces -->
+
+    <div class="panel">
+
+        <div class="panel-header">
+
+            <h3>
+
+                <i class="fa-solid fa-network-wired"></i>
+
+                Network Interfaces
+
+            </h3>
+
+        </div>
+
+
+        <table class="info-table">
+
+            <tbody id="interfaceTable">
+
+                {% for interface in system.interfaces %}
+
+                <tr>
+
+                    <td>
+
+                        {{ interface }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="online">
+
+                            Active
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+
+    <!-- Performance -->
+
+    <div class="panel">
+
+        <div class="panel-header">
+
+            <h3>
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Performance Summary
+
+            </h3>
+
+        </div>
+
+
+        <table class="info-table">
+
+
+            <tr>
+
+                <td>CPU Status</td>
+
+                <td id="cpuHealth">
+
+                    <span class="online">
+
+                        Good
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>Memory Status</td>
+
+                <td id="ramHealth">
+
+                    <span class="online">
+
+                        Good
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>Disk Status</td>
+
+                <td id="diskHealth">
+
+                    <span class="online">
+
+                        Good
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>Internet</td>
+
+                <td id="internetHealth">
+
+                    {{ system.internet }}
+
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>Packet Monitoring</td>
+
+                <td>
+
+                    <span class="online">
+
+                        Running
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>Firewall</td>
+
+                <td>
+
+                    <span class="online">
+
+                        Running
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+
+<!-- ======================================
+        LIVE EVENTS
+======================================= -->
+
+<div class="panel mt-30">
+
+    <div class="panel-header">
+
+        <h3>
+
+            <i class="fa-solid fa-bolt"></i>
+
+            Live Events
+
+        </h3>
+
+    </div>
+
+
+    <div id="liveEvents">
+
+
+        <div class="log">
+
+            <span>
+
+                🟢 Monitoring Started
+
+            </span>
+
+            <small>
+
+                Live
+
+            </small>
+
+        </div>
+
+
+        <div class="log">
+
+            <span>
+
+                🟢 Packet monitoring active
+
+            </span>
+
+            <small>
+
+                Active
+
+            </small>
+
+        </div>
+
+
+        <div class="log">
+
+            <span>
+
+                🟢 Network traffic analysis active
+
+            </span>
+
+            <small>
+
+                Active
+
+            </small>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+{% endblock %}

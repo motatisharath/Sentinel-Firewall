@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Firewall{% endblock %}
+{% block content %}
+
+<style>
+.firewall-page{color:#e2e8f0;padding:8px 0 32px}
+.fw-hero,.fw-panel,.fw-stat,.category-card{background:#16243a;border:1px solid #293e5c;border-radius:14px}
+.fw-hero{padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;background:linear-gradient(115deg,#192e52,#111d31);border-color:#2c4770}
+.fw-hero h1{margin:0;font-size:25px;color:#f8fafc}
+.fw-hero p,.fw-head p,.fw-help{color:#94a3b8;font-size:12px;line-height:1.6}
+.fw-hero p{margin:7px 0 0}
+.fw-panel{margin-bottom:16px;overflow:hidden;box-shadow:0 4px 14px #02081712}
+.fw-head{padding:16px 20px;border-bottom:1px solid #293e5c}
+.fw-head h3{font-size:16px;margin:0;color:#f1f5f9}
+.fw-head p{margin:5px 0 0}
+.fw-body{padding:20px}
+.fw-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.fw-stat{padding:16px}
+.fw-stat label{display:block;color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.fw-stat strong{display:block;font-size:24px;margin-top:8px;color:#f8fafc}
+.fw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fw-input{box-sizing:border-box;width:100%;min-width:0;height:43px;border:1px solid #354c6b;border-radius:8px;background:#0e192b;color:#e2e8f0;padding:0 12px;font-size:13px}
+.fw-input:focus{outline:2px solid #60a5fa;outline-offset:1px;border-color:#60a5fa}
+.fw-btn{border:1px solid #354d6e;border-radius:8px;background:#20334e;color:#e5edf8;padding:10px 13px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;transition:filter .15s,transform .15s}
+.fw-btn:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.fw-btn:disabled{opacity:.55;cursor:wait;transform:none}
+.fw-blue{background:linear-gradient(135deg,#3478ed,#2458c5);border-color:#4b8df7;color:#fff}
+.fw-green{background:linear-gradient(135deg,#16856b,#116149);border-color:#2ca88a;color:#d1fae5}
+.fw-amber{background:linear-gradient(135deg,#a96627,#82461e);border-color:#c18443;color:#fff1d6}
+.fw-purple{background:linear-gradient(135deg,#6846bd,#49328c);border-color:#8b6be0;color:#f0eaff}
+.fw-rose{background:linear-gradient(135deg,#923f59,#6e2e47);border-color:#b65c76;color:#ffe4ec}
+.fw-cyan{background:linear-gradient(135deg,#176b91,#15516f);border-color:#3192b9;color:#d9f5ff}
+.fw-actions{display:flex;gap:8px;flex-wrap:wrap}
+.fw-message{display:none;padding:12px 14px;border-radius:8px;margin:0 0 14px;font-size:13px;line-height:1.5}
+.fw-message.success{display:block;background:#12372f;color:#a7f3d0;border:1px solid #276957}
+.fw-message.error{display:block;background:#382531;color:#fecdd3;border:1px solid #704052}
+.fw-table-wrap{overflow-x:auto}
+.fw-table{width:100%;border-collapse:collapse;min-width:480px}
+.fw-table th,.fw-table td{text-align:left;padding:12px 16px;border-bottom:1px solid #2a3d58;font-size:12px;vertical-align:middle}
+.fw-table th{background:#111e32;color:#94a3b8;text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+.fw-table td{color:#dbe4f0}
+.fw-table tr:last-child td{border-bottom:0}
+.fw-pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.fw-pill-blocked{background:#482a38;color:#fda4af;border:1px solid #704052}
+.fw-pill-open{background:#153c35;color:#86efac;border:1px solid #286252}
+
+/* Standalone website blocker */
+.website-blocker{background:linear-gradient(135deg,#172b49,#142238);border-color:#345783}
+.website-blocker .fw-head{display:flex;align-items:center;gap:12px}
+.website-blocker-icon{width:42px;height:42px;border-radius:11px;background:#203b63;color:#79b5ff;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.website-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.website-form label,.category-add label{display:block;color:#cbd5e1;font-size:12px;margin-bottom:8px}
+.website-form .fw-btn{height:43px;padding-left:20px;padding-right:20px}
+.fw-help{margin:12px 0 0}
+
+/* Category cards */
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.category-card{overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.category-card:hover{border-color:#41669a}
+.category-card[open]{border-color:#3b6399;box-shadow:0 4px 16px #2563eb14}
+.category-card summary{list-style:none;cursor:pointer;padding:19px}
+.category-card summary::-webkit-details-marker{display:none}
+.category-card summary:hover{background:#1b2d48}
+.category-card summary:focus-visible{outline:2px solid #60a5fa;outline-offset:-3px}
+.category-summary-top{display:flex;align-items:center;gap:12px}
+.category-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:#203b63;color:#79b5ff;font-size:19px;flex-shrink:0}
+#streamingCategory .category-icon{background:#302a55;color:#c4b5fd}
+#gamingCategory .category-icon{background:#25433f;color:#86efac}
+.category-card h4{margin:0;font-size:15px;color:#f1f5f9}
+.category-card p{margin:8px 0 0;color:#94a3b8;font-size:12px;line-height:1.6}
+.category-summary-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:17px}
+.category-count-badge{display:inline-flex;padding:6px 9px;border-radius:20px;background:#203b60;color:#bfdbfe;font-size:11px;font-weight:600}
+.category-chevron{color:#94a3b8;transition:transform .2s}
+.category-card[open] .category-chevron{transform:rotate(180deg)}
+.category-expanded{padding:0 14px 14px;border-top:1px solid #2b4161}
+.category-actions{display:flex;gap:8px;margin:13px 0}
+.category-actions .fw-btn{flex:1}
+.category-expanded .fw-table{min-width:0}
+.category-expanded .fw-table th,.category-expanded .fw-table td{padding:10px 5px;font-size:11px}
+.category-expanded .fw-table td:first-child{overflow-wrap:anywhere}
+.category-expanded .fw-btn{padding:8px 9px}
+.category-block-all{background:linear-gradient(135deg,#3478ed,#2458c5);border-color:#4b8df7;color:#fff}
+.category-unblock-all{background:linear-gradient(135deg,#16856b,#116149);border-color:#2ca88a;color:#d1fae5}
+.category-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.5fr) auto;gap:14px;align-items:end;padding:18px;background:#111e32;border:1px solid #293e5c;border-radius:10px;margin-top:18px}
+.category-expanded [data-action="toggle-site"][data-blocked="false"]{background:linear-gradient(135deg,#3478ed,#2458c5);border-color:#4b8df7;color:white}
+.category-expanded [data-action="toggle-site"][data-blocked="true"]{background:linear-gradient(135deg,#16856b,#116149);border-color:#2ca88a;color:#d1fae5}
+.category-expanded [data-action="remove-site"]{background:#3a2637;border-color:#70445f;color:#f5c7df}
+.fw-btn:focus-visible{outline:2px solid #93c5fd;outline-offset:3px}
+
+@media(max-width:1050px){.category-grid{grid-template-columns:1fr}.fw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.fw-grid{grid-template-columns:1fr}.website-form{grid-template-columns:1fr}.website-form .fw-btn{width:100%}.category-add{grid-template-columns:1fr}.category-add .fw-btn{width:100%}.fw-hero{align-items:flex-start;flex-direction:column}.fw-body{padding:14px}}
+@media(prefers-reduced-motion:reduce){.category-card,.fw-btn,.category-chevron{transition:none}}
+</style>
+
+<div class="firewall-page">
+    <section class="fw-hero">
+        <div>
+            <h1><i class="fa-solid fa-shield-halved"></i> Firewall Command Center</h1>
+            <p>Manage protection, website access, IP addresses and network ports.</p>
+        </div>
+        <button type="button" id="firewallToggle" class="fw-btn fw-green">Checking firewall…</button>
+    </section>
+
+    <div id="firewallMessage" class="fw-message" role="status" aria-live="polite"></div>
+
+    <section class="fw-stats">
+        <div class="fw-stat"><label>Firewall status</label><strong id="firewallStatus">Loading…</strong></div>
+        <div class="fw-stat"><label>Active rules</label><strong id="rulesCount">0</strong></div>
+        <div class="fw-stat"><label>Blocked IPs</label><strong id="blockedToday">0</strong></div>
+        <div class="fw-stat"><label>Blocked ports</label><strong id="blockedPortCount">0</strong></div>
+    </section>
+
+    <section class="fw-panel">
+        <div class="fw-head"><h3>Firewall Controls</h3><p>Manage the Sentinel enforcement engine.</p></div>
+        <div class="fw-body">
+            <div class="fw-actions">
+                <button type="button" id="enableFirewall" class="fw-btn fw-green">Enable firewall</button>
+                <button type="button" id="disableFirewall" class="fw-btn fw-amber">Disable firewall</button>
+                <button type="button" id="restartFirewall" class="fw-btn fw-purple">Restart firewall</button>
+                <button type="button" id="resetFirewall" class="fw-btn fw-rose">Reset rules</button>
+                <button type="button" id="refreshFirewall" class="fw-btn fw-cyan">Refresh status</button>
+            </div>
+            <p class="fw-help">Disabling the firewall or resetting rules can reduce protection. Use these controls carefully.</p>
+        </div>
+    </section>
+
+    <section class="fw-panel website-blocker">
+        <div class="fw-head">
+            <div class="website-blocker-icon"><i class="fa-solid fa-globe"></i></div>
+            <div><h3>Block a Website</h3><p>Block any domain directly without adding it to a category.</p></div>
+        </div>
+        <div class="fw-body">
+            <form id="blockWebsiteForm" class="website-form">
+                <div>
+                    <label for="blockWebsiteInput">Website domain</label>
+                    <input id="blockWebsiteInput" class="fw-input" type="text" placeholder="e.g. example.com or www.youtube.com" autocomplete="off" required>
+                </div>
+                <button type="submit" class="fw-btn fw-blue"><i class="fa-solid fa-ban"></i> Block website</button>
+            </form>
+            <p class="fw-help">Enter a domain only, without a page path. Enforcement uses Sentinel's existing domain-blocking API.</p>
+            <div id="websiteBlockMessage" class="fw-message" role="status" aria-live="polite" style="margin-top:12px"></div>
+        </div>
+    </section>
+
+    <section class="fw-panel">
+        <div class="fw-head">
+            <h3><i class="fa-solid fa-layer-group"></i> Website Categories</h3>
+            <p>Expand a category to manage its websites separately.</p>
+        </div>
+        <div class="fw-body">
+            <div class="category-grid">
+                <details class="category-card" id="socialCategory">
+                    <summary>
+                        <div class="category-summary-top">
+                            <div class="category-icon"><i class="fa-solid fa-users"></i></div>
+                            <div><h4>Social Media</h4><p>Instagram, Facebook, TikTok and Reddit.</p></div>
+                        </div>
+                        <div class="category-summary-bottom"><span class="category-count-badge" id="socialCount">0 websites</span><i class="fa-solid fa-chevron-down category-chevron"></i></div>
+                    </summary>
+                    <div class="category-expanded">
+                        <div class="category-actions">
+                            <button type="button" class="fw-btn category-block-all" data-category="social">Block all</button>
+                            <button type="button" class="fw-btn category-unblock-all" data-category="social">Unblock all</button>
+                        </div>
+                        <div class="fw-table-wrap"><table class="fw-table"><thead><tr><th>Website</th><th>Status</th><th>Action</th></tr></thead><tbody id="socialWebsitesBody"></tbody></table></div>
+                    </div>
+                </details>
+
+                <details class="category-card" id="streamingCategory">
+                    <summary>
+                        <div class="category-summary-top">
+                            <div class="category-icon"><i class="fa-solid fa-tv"></i></div>
+                            <div><h4>Streaming</h4><p>YouTube, Netflix, Twitch and more.</p></div>
+                        </div>
+                        <div class="category-summary-bottom"><span class="category-count-badge" id="streamingCount">0 websites</span><i class="fa-solid fa-chevron-down category-chevron"></i></div>
+                    </summary>
+                    <div class="category-expanded">
+                        <div class="category-actions">
+                            <button type="button" class="fw-btn category-block-all" data-category="streaming">Block all</button>
+                            <button type="button" class="fw-btn category-unblock-all" data-category="streaming">Unblock all</button>
+                        </div>
+                        <div class="fw-table-wrap"><table class="fw-table"><thead><tr><th>Website</th><th>Status</th><th>Action</th></tr></thead><tbody id="streamingWebsitesBody"></tbody></table></div>
+                    </div>
+                </details>
+
+                <details class="category-card" id="gamingCategory">
+                    <summary>
+                        <div class="category-summary-top">
+                            <div class="category-icon"><i class="fa-solid fa-gamepad"></i></div>
+                            <div><h4>Gaming</h4><p>Steam, Epic Games, Roblox and more.</p></div>
+                        </div>
+                        <div class="category-summary-bottom"><span class="category-count-badge" id="gamingCount">0 websites</span><i class="fa-solid fa-chevron-down category-chevron"></i></div>
+                    </summary>
+                    <div class="category-expanded">
+                        <div class="category-actions">
+                            <button type="button" class="fw-btn category-block-all" data-category="gaming">Block all</button>
+                            <button type="button" class="fw-btn category-unblock-all" data-category="gaming">Unblock all</button>
+                        </div>
+                        <div class="fw-table-wrap"><table class="fw-table"><thead><tr><th>Website</th><th>Status</th><th>Action</th></tr></thead><tbody id="gamingWebsitesBody"></tbody></table></div>
+                    </div>
+                </details>
+            </div>
+
+            <form id="categoryWebsiteForm" class="category-add">
+                <div>
+                    <label for="categoryWebsiteInput">Add a website to a category</label>
+                    <input id="categoryWebsiteInput" class="fw-input" type="text" placeholder="e.g. reddit.com" autocomplete="off" required>
+                </div>
+                <div>
+                    <label for="websiteCategorySelect">Category</label>
+                    <select id="websiteCategorySelect" class="fw-input">
+                        <option value="social">Social Media</option>
+                        <option value="streaming">Streaming</option>
+                        <option value="gaming">Gaming</option>
+                    </select>
+                </div>
+                <button type="submit" class="fw-btn fw-blue">Add to category</button>
+            </form>
+            <p class="fw-help">Category lists are saved in this browser and remain separate from the standalone website blocker.</p>
+            <div id="categoryWebsiteMessage" class="fw-message" role="status" aria-live="polite"></div>
+        </div>
+    </section>
+
+    <section class="fw-grid">
+        <div class="fw-panel">
+            <div class="fw-head"><h3><i class="fa-solid fa-ban"></i> Block IP Address</h3><p>Block an IPv4 or IPv6 address.</p></div>
+            <div class="fw-body"><div class="fw-input-row" style="display:flex;gap:9px">
+                <input id="blockIpInput" class="fw-input" type="text" placeholder="e.g. 8.8.8.8">
+                <button id="blockIpButton" type="button" class="fw-btn fw-blue">Block IP</button>
+            </div></div>
+        </div>
+        <div class="fw-panel">
+            <div class="fw-head"><h3><i class="fa-solid fa-network-wired"></i> Block Network Port</h3><p>Block a destination port.</p></div>
+            <div class="fw-body"><div class="fw-input-row" style="display:flex;gap:9px">
+                <input id="blockPortInput" class="fw-input" type="number" min="1" max="65535" placeholder="e.g. 22">
+                <button id="blockPortButton" type="button" class="fw-btn fw-cyan">Block port</button>
+            </div></div>
+        </div>
+    </section>
+
+    <section class="fw-panel">
+        <div class="fw-head"><h3>Blocked Websites</h3><p>Domains reported by Sentinel.</p></div>
+        <div class="fw-table-wrap"><table class="fw-table"><thead><tr><th>Domain</th><th>Action</th></tr></thead><tbody id="blockedDomainsBody"><tr><td colspan="2">Loading…</td></tr></tbody></table></div>
+    </section>
+
+    <section class="fw-grid">
+        <div class="fw-panel">
+            <div class="fw-head"><h3>Blocked IP Addresses</h3><p>IP addresses reported by Sentinel.</p></div>
+            <div class="fw-table-wrap"><table class="fw-table"><thead><tr><th>IP address</th><th>Action</th></tr></thead><tbody id="blockedIpBody"><tr><td colspan="2">Loading…</td></tr></tbody></table></div>
+        </div>
+        <div class="fw-panel">
+            <div class="fw-head"><h3>Blocked Ports</h3><p>Ports reported by Sentinel.</p></div>
+            <div class="fw-table-wrap"><table class="fw-table"><thead><tr><th>Port</th><th>Action</th></tr></thead><tbody id="blockedPortBody"><tr><td colspan="2">Loading…</td></tr></tbody></table></div>
+        </div>
+    </section>
+</div>
+{% endblock %}

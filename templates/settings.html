@@ -1,0 +1,702 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Sentinel Firewall{% endblock %}
+
+{% block content %}
+
+<div class="settings-page">
+
+    <!-- =========================================================
+         SETTINGS HERO
+    ========================================================== -->
+
+    <section class="settings-hero">
+
+        <div class="settings-hero-content">
+
+            <div class="settings-eyebrow">
+                <i class="fa-solid fa-sliders"></i>
+                Sentinel Firewall
+            </div>
+
+            <h2>
+                System Settings
+            </h2>
+
+            <div class="settings-hero-subtitle">
+                Configure monitoring, firewall, logging and security preferences.
+            </div>
+
+            <div class="settings-operational">
+                System Operational
+            </div>
+
+
+            <div class="settings-hero-meta">
+
+                <div class="settings-meta-item">
+
+                    <div class="settings-meta-label">
+                        Hostname
+                    </div>
+
+                    <div
+                        class="settings-meta-value"
+                        id="settingsHostname"
+                    >
+                        Loading...
+                    </div>
+
+                </div>
+
+
+                <div class="settings-meta-item">
+
+                    <div class="settings-meta-label">
+                        Operating System
+                    </div>
+
+                    <div
+                        class="settings-meta-value"
+                        id="settingsOS"
+                    >
+                        Loading...
+                    </div>
+
+                </div>
+
+
+                <div class="settings-meta-item">
+
+                    <div class="settings-meta-label">
+                        Uptime
+                    </div>
+
+                    <div
+                        class="settings-meta-value"
+                        id="settingsUptime"
+                    >
+                        Loading...
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         SAVE TOOLBAR
+    ========================================================== -->
+
+    <div class="settings-toolbar">
+
+        <div class="settings-toolbar-text">
+
+            <strong>
+                Configuration
+            </strong>
+
+            <span>
+                &nbsp; Changes are applied to the Sentinel Firewall system.
+            </span>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-primary"
+            id="saveSettings"
+        >
+            <i class="fa-solid fa-floppy-disk"></i>
+            Save Settings
+        </button>
+
+    </div>
+
+
+    <!-- =========================================================
+         STATUS CARDS
+    ========================================================== -->
+
+    <div class="settings-status-grid">
+
+
+        <!-- Firewall -->
+
+        <div class="settings-status-card">
+
+            <div class="settings-status-icon green">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <div class="settings-status-info">
+
+                <div class="settings-status-label">
+                    Firewall
+                </div>
+
+                <div
+                    class="settings-status-value"
+                    id="firewallStatus"
+                >
+                    Loading...
+                </div>
+
+                <div class="settings-status-sub">
+                    Protection engine status
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Internet -->
+
+        <div class="settings-status-card">
+
+            <div class="settings-status-icon">
+                <i class="fa-solid fa-globe"></i>
+            </div>
+
+            <div class="settings-status-info">
+
+                <div class="settings-status-label">
+                    Internet
+                </div>
+
+                <div
+                    class="settings-status-value"
+                    id="internetStatus"
+                >
+                    Loading...
+                </div>
+
+                <div class="settings-status-sub">
+                    Network connectivity
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- System -->
+
+        <div class="settings-status-card">
+
+            <div class="settings-status-icon purple">
+                <i class="fa-solid fa-server"></i>
+            </div>
+
+            <div class="settings-status-info">
+
+                <div class="settings-status-label">
+                    System
+                </div>
+
+                <div class="settings-status-value">
+                    Operational
+                </div>
+
+                <div class="settings-status-sub">
+                    Sentinel Firewall host
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         SYSTEM INFORMATION
+    ========================================================== -->
+
+    <section class="settings-panel">
+
+        <div class="panel-header">
+
+            <h3>
+                <i class="fa-solid fa-circle-info"></i>
+                System Information
+            </h3>
+
+        </div>
+
+
+        <div class="panel-body">
+
+            <table class="info-table">
+
+                <tbody>
+
+                    <tr>
+                        <td>
+                            Hostname
+                        </td>
+
+                        <td id="networkHostname">
+                            Loading...
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            Operating System
+                        </td>
+
+                        <td>
+                            <span id="settingsOS">
+                                Loading...
+                            </span>
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            Python Version
+                        </td>
+
+                        <td id="pythonVersion">
+                            Loading...
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            Flask Version
+                        </td>
+
+                        <td id="flaskVersion">
+                            Loading...
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>
+                            System Uptime
+                        </td>
+
+                        <td id="uptime">
+                            Loading...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         SYSTEM HEALTH
+    ========================================================== -->
+
+    <section class="settings-panel">
+
+        <div class="panel-header">
+
+            <h3>
+                <i class="fa-solid fa-heart-pulse"></i>
+                System Health
+            </h3>
+
+        </div>
+
+
+        <div class="settings-health-grid">
+
+
+            <div class="settings-health-card">
+
+                <div class="settings-health-icon blue">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+
+                <div>
+
+                    <span>
+                        CPU Usage
+                    </span>
+
+                    <strong id="cpuUsage">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-health-card">
+
+                <div class="settings-health-icon purple">
+                    <i class="fa-solid fa-memory"></i>
+                </div>
+
+                <div>
+
+                    <span>
+                        RAM Usage
+                    </span>
+
+                    <strong id="ramUsage">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-health-card">
+
+                <div class="settings-health-icon orange">
+                    <i class="fa-solid fa-hard-drive"></i>
+                </div>
+
+                <div>
+
+                    <span>
+                        Disk Usage
+                    </span>
+
+                    <strong id="diskUsage">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-health-card">
+
+                <div class="settings-health-icon green">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+
+                <div>
+
+                    <span>
+                        Uptime
+                    </span>
+
+                    <strong id="uptime">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         PASSWORD & SECURITY
+    ========================================================== -->
+
+    <section class="settings-panel settings-security">
+
+        <div class="panel-header">
+
+            <h3>
+                <i class="fa-solid fa-lock"></i>
+                Password & Security
+            </h3>
+
+        </div>
+
+
+        <div class="panel-body">
+
+            <div class="security-intro">
+
+                <div class="security-intro-icon">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+
+                <div>
+
+                    <strong>
+                        Change Administrator Password
+                    </strong>
+
+                    <p>
+                        Update the password used to access Sentinel Firewall.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="security-grid">
+
+
+                <!-- CURRENT PASSWORD -->
+
+                <div class="security-field">
+
+                    <label for="currentPassword">
+                        Current Password
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="currentPassword"
+                            placeholder="Enter current password"
+                            autocomplete="current-password"
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="currentPassword"
+                            aria-label="Show current password"
+                        >
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NEW PASSWORD -->
+
+                <div class="security-field">
+
+                    <label for="newPassword">
+                        New Password
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="newPassword"
+                            placeholder="Enter new password"
+                            autocomplete="new-password"
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="newPassword"
+                            aria-label="Show new password"
+                        >
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="security-field">
+
+                    <label for="confirmPassword">
+                        Confirm New Password
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            placeholder="Confirm new password"
+                            autocomplete="new-password"
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="confirmPassword"
+                            aria-label="Show confirm password"
+                        >
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PASSWORD REQUIREMENTS -->
+
+            <div class="password-requirements">
+
+                <div class="password-requirements-title">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Password Requirements
+                </div>
+
+                <div class="password-requirements-list">
+
+                    <span id="passwordLength">
+                        <i class="fa-solid fa-circle"></i>
+                        At least 8 characters
+                    </span>
+
+                    <span id="passwordUpper">
+                        <i class="fa-solid fa-circle"></i>
+                        One uppercase letter
+                    </span>
+
+                    <span id="passwordNumber">
+                        <i class="fa-solid fa-circle"></i>
+                        One number
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- PASSWORD MESSAGE -->
+
+            <div
+                id="passwordResetMessage"
+                class="password-message"
+                style="display: none;"
+            ></div>
+
+
+            <div class="security-password-action">
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="changePasswordBtn"
+                >
+
+                    <i class="fa-solid fa-key"></i>
+
+                    Change Password
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         ACTIONS
+    ========================================================== -->
+
+    <section class="settings-panel">
+
+        <div class="panel-header">
+
+            <h3>
+                <i class="fa-solid fa-gears"></i>
+                Configuration Actions
+            </h3>
+
+        </div>
+
+
+        <div class="panel-body">
+
+            <div class="settings-action-row">
+
+                <div>
+
+                    <strong>
+                        Save or restore configuration
+                    </strong>
+
+                    <p>
+                        Apply your current preferences or return to defaults.
+                    </p>
+
+                </div>
+
+
+                <div class="settings-action-buttons">
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        id="saveSettingsBtn"
+                    >
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Save Settings
+                    </button>
+
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="resetSettings"
+                    >
+                        <i class="fa-solid fa-rotate-left"></i>
+                        Restore Defaults
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================================
+         TOAST
+    ========================================================== -->
+
+    <div
+        id="settingsToast"
+        class="settings-toast"
+    ></div>
+
+
+    <!-- =========================================================
+         FOOTER
+    ========================================================== -->
+
+    <div class="settings-footer">
+
+        <i class="fa-solid fa-shield-halved"></i>
+
+        <strong>
+            Sentinel Firewall
+        </strong>
+
+        <span>
+            Network Security Appliance
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}

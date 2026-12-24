@@ -1,0 +1,1468 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ==========================================================
+   SENTINEL DASHBOARD
+   COMPLETE DASHBOARD-ONLY DESIGN
+========================================================== */
+
+.sentinel-dashboard {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 0 25px;
+    box-sizing: border-box;
+}
+
+/* ==========================================================
+   HERO
+========================================================== */
+
+.sentinel-dashboard .sd-hero {
+    position: relative;
+
+    min-height: 112px;
+
+    padding: 22px 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background:
+        linear-gradient(
+            135deg,
+            #172554,
+            #14213d 55%,
+            #0f172a
+        );
+
+    border: 1px solid #294b82;
+    border-radius: 15px;
+
+    overflow: hidden;
+
+    box-sizing: border-box;
+
+    margin-bottom: 14px;
+}
+
+.sentinel-dashboard .sd-hero::after {
+    content: "";
+
+    position: absolute;
+
+    width: 170px;
+    height: 170px;
+
+    right: -55px;
+    top: -90px;
+
+    border-radius: 50%;
+
+    background: rgba(59,130,246,.13);
+
+    pointer-events: none;
+}
+
+.sentinel-dashboard .sd-hero-left {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+
+    gap: 15px;
+}
+
+.sentinel-dashboard .sd-shield {
+    width: 54px;
+    height: 54px;
+
+    flex: 0 0 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    background: rgba(37,99,235,.22);
+
+    border: 1px solid rgba(96,165,250,.35);
+}
+
+.sentinel-dashboard .sd-shield i {
+    color: #60a5fa;
+    font-size: 25px;
+}
+
+.sentinel-dashboard .sd-hero h2 {
+    margin: 0;
+
+    color: #f8fafc;
+
+    font-size: 27px;
+    font-weight: 800;
+
+    line-height: 1.1;
+}
+
+.sentinel-dashboard .sd-hero p {
+    margin: 5px 0 0;
+
+    color: #93c5fd;
+
+    font-size: 11px;
+}
+
+.sentinel-dashboard .sd-live {
+    position: relative;
+    z-index: 2;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 7px 12px;
+
+    border-radius: 999px;
+
+    background: rgba(34,197,94,.10);
+
+    border: 1px solid rgba(34,197,94,.25);
+
+    color: #4ade80;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    white-space: nowrap;
+}
+
+.sentinel-dashboard .sd-live-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #22c55e;
+
+    box-shadow:
+        0 0 10px rgba(34,197,94,.7);
+}
+
+/* ==========================================================
+   KPI CARDS
+========================================================== */
+
+.sentinel-dashboard .sd-kpis {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0,1fr));
+
+    gap: 12px;
+
+    margin-bottom: 14px;
+}
+
+.sentinel-dashboard .sd-kpi {
+    min-width: 0;
+
+    min-height: 92px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    padding: 14px;
+
+    background: #17243a;
+
+    border: 1px solid #2b3d58;
+
+    border-radius: 13px;
+
+    box-sizing: border-box;
+
+    transition:
+        transform .18s ease,
+        border-color .18s ease;
+}
+
+.sentinel-dashboard .sd-kpi:hover {
+    transform: translateY(-2px);
+
+    border-color: #3b82f6;
+}
+
+.sentinel-dashboard .sd-kpi-icon {
+    width: 43px;
+    height: 43px;
+
+    flex: 0 0 43px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    font-size: 17px;
+}
+
+.sentinel-dashboard .sd-blue {
+    background: rgba(37,99,235,.18);
+    color: #60a5fa;
+}
+
+.sentinel-dashboard .sd-green {
+    background: rgba(34,197,94,.15);
+    color: #4ade80;
+}
+
+.sentinel-dashboard .sd-orange {
+    background: rgba(249,115,22,.15);
+    color: #fb923c;
+}
+
+.sentinel-dashboard .sd-red {
+    background: rgba(239,68,68,.15);
+    color: #f87171;
+}
+
+.sentinel-dashboard .sd-kpi-info {
+    min-width: 0;
+}
+
+.sentinel-dashboard .sd-kpi-label {
+    color: #8da0ba;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: .6px;
+
+    text-transform: uppercase;
+}
+
+.sentinel-dashboard .sd-kpi-value {
+    margin-top: 3px;
+
+    color: #f8fafc;
+
+    font-size: 21px;
+    font-weight: 800;
+
+    line-height: 1.05;
+
+    white-space: nowrap;
+}
+
+.sentinel-dashboard .sd-kpi-sub {
+    margin-top: 4px;
+
+    color: #60738f;
+
+    font-size: 9px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================================
+   MAIN GRID
+========================================================== */
+
+.sentinel-dashboard .sd-main-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.65fr)
+        minmax(310px, .85fr);
+
+    gap: 14px;
+
+    margin-bottom: 14px;
+}
+
+/* ==========================================================
+   PANELS
+========================================================== */
+
+.sentinel-dashboard .sd-panel {
+    min-width: 0;
+
+    background: #17243a;
+
+    border: 1px solid #2b3d58;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    box-sizing: border-box;
+}
+
+.sentinel-dashboard .sd-panel-header {
+    min-height: 51px;
+
+    padding: 13px 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid #293b56;
+
+    box-sizing: border-box;
+}
+
+.sentinel-dashboard .sd-panel-title {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color: #f1f5f9;
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.sentinel-dashboard .sd-panel-title i {
+    color: #60a5fa;
+}
+
+.sentinel-dashboard .sd-badge {
+    padding: 4px 8px;
+
+    border-radius: 999px;
+
+    background: rgba(34,197,94,.10);
+
+    color: #4ade80;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    letter-spacing: .5px;
+}
+
+/* ==========================================================
+   TRAFFIC
+========================================================== */
+
+.sentinel-dashboard .sd-traffic {
+    padding: 15px 16px;
+}
+
+.sentinel-dashboard .sd-traffic-row {
+    margin-bottom: 13px;
+}
+
+.sentinel-dashboard .sd-traffic-label {
+    display: flex;
+    justify-content: space-between;
+
+    margin-bottom: 6px;
+
+    color: #91a4bd;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.sentinel-dashboard .sd-traffic-label strong {
+    color: #e2e8f0;
+}
+
+.sentinel-dashboard .sd-bar {
+    height: 6px;
+
+    overflow: hidden;
+
+    border-radius: 999px;
+
+    background: #0b1629;
+}
+
+.sentinel-dashboard .sd-bar-fill {
+    height: 100%;
+
+    border-radius: inherit;
+
+    transition: width .35s ease;
+}
+
+.sentinel-dashboard .sd-download {
+    background:
+        linear-gradient(
+            90deg,
+            #2563eb,
+            #38bdf8
+        );
+}
+
+.sentinel-dashboard .sd-upload {
+    background:
+        linear-gradient(
+            90deg,
+            #16a34a,
+            #4ade80
+        );
+}
+
+.sentinel-dashboard .sd-traffic-stats {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4,minmax(0,1fr));
+
+    gap: 8px;
+
+    margin-top: 14px;
+}
+
+.sentinel-dashboard .sd-traffic-stat {
+    padding: 10px;
+
+    min-width: 0;
+
+    background: #142136;
+
+    border: 1px solid #293b56;
+
+    border-radius: 9px;
+}
+
+.sentinel-dashboard .sd-traffic-stat span {
+    display: block;
+
+    color: #64748b;
+
+    font-size: 8px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    white-space: nowrap;
+}
+
+.sentinel-dashboard .sd-traffic-stat strong {
+    display: block;
+
+    margin-top: 4px;
+
+    color: #f1f5f9;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+/* ==========================================================
+   SECURITY POSTURE
+========================================================== */
+
+.sentinel-dashboard .sd-security-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2,minmax(0,1fr));
+
+    gap: 9px;
+
+    padding: 14px;
+}
+
+.sentinel-dashboard .sd-security-item {
+    min-height: 68px;
+
+    padding: 11px;
+
+    background: #142136;
+
+    border: 1px solid #293b56;
+
+    border-radius: 9px;
+
+    box-sizing: border-box;
+}
+
+.sentinel-dashboard .sd-security-item span {
+    display: block;
+
+    color: #71839d;
+
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.sentinel-dashboard .sd-security-item strong {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #f8fafc;
+
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.sentinel-dashboard .sd-security-danger {
+    border-color: rgba(239,68,68,.28);
+}
+
+.sentinel-dashboard .sd-security-danger strong {
+    color: #f87171;
+}
+
+.sentinel-dashboard .sd-security-good {
+    border-color: rgba(34,197,94,.25);
+}
+
+.sentinel-dashboard .sd-security-good strong {
+    color: #4ade80;
+}
+
+.sentinel-dashboard .sd-security-message {
+    margin: 0 14px 14px;
+
+    padding: 9px 11px;
+
+    color: #93c5fd;
+
+    background: rgba(37,99,235,.08);
+
+    border: 1px solid rgba(59,130,246,.18);
+
+    border-radius: 8px;
+
+    font-size: 9px;
+}
+
+/* ==========================================================
+   LOWER GRID
+========================================================== */
+
+.sentinel-dashboard .sd-lower-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0,1fr)
+        minmax(0,1fr);
+
+    gap: 14px;
+}
+
+/* ==========================================================
+   HEALTH
+========================================================== */
+
+.sentinel-dashboard .sd-health {
+    padding: 3px 15px 8px;
+}
+
+.sentinel-dashboard .sd-health-row {
+    min-height: 48px;
+
+    display: grid;
+
+    grid-template-columns:
+        30px minmax(0,1fr) auto;
+
+    gap: 9px;
+
+    align-items: center;
+
+    border-bottom: 1px solid #25364f;
+}
+
+.sentinel-dashboard .sd-health-row:last-child {
+    border-bottom: none;
+}
+
+.sentinel-dashboard .sd-health-icon {
+    width: 29px;
+    height: 29px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    color: #60a5fa;
+
+    background: rgba(37,99,235,.12);
+
+    font-size: 11px;
+}
+
+.sentinel-dashboard .sd-health-info {
+    min-width: 0;
+}
+
+.sentinel-dashboard .sd-health-info strong {
+    display: block;
+
+    color: #e2e8f0;
+
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.sentinel-dashboard .sd-health-info span {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #64748b;
+
+    font-size: 8px;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+.sentinel-dashboard .sd-health-status {
+    color: #4ade80;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+}
+
+/* ==========================================================
+   INTERFACES
+========================================================== */
+
+.sentinel-dashboard .sd-interface-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2,minmax(0,1fr));
+
+    gap: 8px;
+
+    padding: 13px;
+}
+
+.sentinel-dashboard .sd-interface {
+    min-width: 0;
+
+    padding: 10px;
+
+    background: #142136;
+
+    border: 1px solid #293b56;
+
+    border-radius: 9px;
+}
+
+.sentinel-dashboard .sd-interface-name {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color: #e2e8f0;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.sentinel-dashboard .sd-interface-name i {
+    color: #60a5fa;
+}
+
+.sentinel-dashboard .sd-interface-address {
+    margin-top: 4px;
+
+    color: #64748b;
+
+    font-size: 8px;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+.sentinel-dashboard .sd-interface-status {
+    margin-top: 6px;
+
+    color: #4ade80;
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+/* ==========================================================
+   EVENTS
+========================================================== */
+
+.sentinel-dashboard .sd-events {
+    padding: 3px 15px 8px;
+}
+
+.sentinel-dashboard .sd-event {
+    min-height: 43px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    border-bottom: 1px solid #25364f;
+}
+
+.sentinel-dashboard .sd-event:last-child {
+    border-bottom: none;
+}
+
+.sentinel-dashboard .sd-event-icon {
+    width: 27px;
+    height: 27px;
+
+    flex: 0 0 27px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 7px;
+
+    background: rgba(37,99,235,.12);
+
+    color: #60a5fa;
+
+    font-size: 10px;
+}
+
+.sentinel-dashboard .sd-event-content {
+    min-width: 0;
+}
+
+.sentinel-dashboard .sd-event-content strong {
+    display: block;
+
+    color: #dbeafe;
+
+    font-size: 9px;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+.sentinel-dashboard .sd-event-content span {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #64748b;
+
+    font-size: 8px;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+.sentinel-dashboard .sd-empty {
+    padding: 20px;
+
+    text-align: center;
+
+    color: #64748b;
+
+    font-size: 10px;
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width: 1150px) {
+
+    .sentinel-dashboard .sd-kpis {
+        grid-template-columns:
+            repeat(2,minmax(0,1fr));
+    }
+
+    .sentinel-dashboard .sd-main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 750px) {
+
+    .sentinel-dashboard .sd-hero {
+        min-height: auto;
+        padding: 18px;
+    }
+
+    .sentinel-dashboard .sd-live {
+        display: none;
+    }
+
+    .sentinel-dashboard .sd-hero h2 {
+        font-size: 22px;
+    }
+
+    .sentinel-dashboard .sd-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .sentinel-dashboard .sd-lower-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sentinel-dashboard .sd-traffic-stats {
+        grid-template-columns:
+            repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width: 480px) {
+
+    .sentinel-dashboard .sd-interface-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sentinel-dashboard .sd-security-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+
+<div class="sentinel-dashboard">
+
+    <!-- ======================================================
+         HERO
+    ======================================================= -->
+
+    <section class="sd-hero">
+
+        <div class="sd-hero-left">
+
+            <div class="sd-shield">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <div>
+
+                <h2>Security Command Center</h2>
+
+                <p>
+                    Real-time Sentinel Firewall protection and network intelligence
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="sd-live">
+            <span class="sd-live-dot"></span>
+            <span id="dashboardFirewallText">
+                FIREWALL ACTIVE
+            </span>
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         KPI CARDS
+    ======================================================= -->
+
+    <section class="sd-kpis">
+
+        <!-- CPU -->
+
+        <div class="sd-kpi">
+
+            <div class="sd-kpi-icon sd-blue">
+                <i class="fa-solid fa-microchip"></i>
+            </div>
+
+            <div class="sd-kpi-info">
+
+                <div class="sd-kpi-label">
+                    CPU Utilization
+                </div>
+
+                <div
+                    class="sd-kpi-value"
+                    id="dashboardCpu">
+                    --
+                </div>
+
+                <div
+                    class="sd-kpi-sub"
+                    id="dashboardCpuSub">
+                    System processor
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RAM -->
+
+        <div class="sd-kpi">
+
+            <div class="sd-kpi-icon sd-green">
+                <i class="fa-solid fa-memory"></i>
+            </div>
+
+            <div class="sd-kpi-info">
+
+                <div class="sd-kpi-label">
+                    Memory Usage
+                </div>
+
+                <div
+                    class="sd-kpi-value"
+                    id="dashboardRam">
+                    --
+                </div>
+
+                <div
+                    class="sd-kpi-sub"
+                    id="dashboardRamSub">
+                    System memory
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- DOWNLOAD -->
+
+        <div class="sd-kpi">
+
+            <div class="sd-kpi-icon sd-orange">
+                <i class="fa-solid fa-arrow-down"></i>
+            </div>
+
+            <div class="sd-kpi-info">
+
+                <div class="sd-kpi-label">
+                    Download
+                </div>
+
+                <div
+                    class="sd-kpi-value"
+                    id="dashboardDownload">
+                    --
+                </div>
+
+                <div class="sd-kpi-sub">
+                    Live network traffic
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BLOCKED -->
+
+        <div class="sd-kpi">
+
+            <div class="sd-kpi-icon sd-red">
+                <i class="fa-solid fa-ban"></i>
+            </div>
+
+            <div class="sd-kpi-info">
+
+                <div class="sd-kpi-label">
+                    Blocked IPs
+                </div>
+
+                <div
+                    class="sd-kpi-value"
+                    id="dashboardBlocked">
+                    0
+                </div>
+
+                <div class="sd-kpi-sub">
+                    Active firewall blocks
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         MAIN ROW
+    ======================================================= -->
+
+    <section class="sd-main-grid">
+
+        <!-- NETWORK TRAFFIC -->
+
+        <div class="sd-panel">
+
+            <div class="sd-panel-header">
+
+                <div class="sd-panel-title">
+                    <i class="fa-solid fa-wave-square"></i>
+                    Network Traffic
+                </div>
+
+                <span class="sd-badge">
+                    LIVE
+                </span>
+
+            </div>
+
+            <div class="sd-traffic">
+
+                <!-- Download -->
+
+                <div class="sd-traffic-row">
+
+                    <div class="sd-traffic-label">
+
+                        <span>
+                            ↓ Download
+                        </span>
+
+                        <strong id="dashboardDownloadRate">
+                            --
+                        </strong>
+
+                    </div>
+
+                    <div class="sd-bar">
+
+                        <div
+                            id="downloadBar"
+                            class="sd-bar-fill sd-download"
+                            style="width:0%">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Upload -->
+
+                <div class="sd-traffic-row">
+
+                    <div class="sd-traffic-label">
+
+                        <span>
+                            ↑ Upload
+                        </span>
+
+                        <strong id="dashboardUploadRate">
+                            --
+                        </strong>
+
+                    </div>
+
+                    <div class="sd-bar">
+
+                        <div
+                            id="uploadBar"
+                            class="sd-bar-fill sd-upload"
+                            style="width:0%">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Statistics -->
+
+                <div class="sd-traffic-stats">
+
+                    <div class="sd-traffic-stat">
+
+                        <span>
+                            Total Received
+                        </span>
+
+                        <strong id="totalReceived">
+                            --
+                        </strong>
+
+                    </div>
+
+
+                    <div class="sd-traffic-stat">
+
+                        <span>
+                            Total Sent
+                        </span>
+
+                        <strong id="totalSent">
+                            --
+                        </strong>
+
+                    </div>
+
+
+                    <div class="sd-traffic-stat">
+
+                        <span>
+                            Packets Received
+                        </span>
+
+                        <strong id="packetsReceived">
+                            --
+                        </strong>
+
+                    </div>
+
+
+                    <div class="sd-traffic-stat">
+
+                        <span>
+                            Packets Sent
+                        </span>
+
+                        <strong id="packetsSent">
+                            --
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SECURITY POSTURE -->
+
+        <div class="sd-panel">
+
+            <div class="sd-panel-header">
+
+                <div class="sd-panel-title">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Security Posture
+                </div>
+
+                <span
+                    class="sd-badge"
+                    id="securityBadge">
+                    PROTECTED
+                </span>
+
+            </div>
+
+
+            <div class="sd-security-grid">
+
+                <div
+                    class="sd-security-item sd-security-danger">
+
+                    <span>
+                        Blocked IPs
+                    </span>
+
+                    <strong id="securityBlockedIPs">
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="sd-security-item">
+
+                    <span>
+                        Blocked Ports
+                    </span>
+
+                    <strong id="securityBlockedPorts">
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="sd-security-item">
+
+                    <span>
+                        Blocked Domains
+                    </span>
+
+                    <strong id="securityBlockedDomains">
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="sd-security-item sd-security-good">
+
+                    <span>
+                        Firewall Rules
+                    </span>
+
+                    <strong id="securityRules">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="sd-security-message"
+                id="securityMessage">
+
+                Firewall protection is active.
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         LOWER ROW
+    ======================================================= -->
+
+    <section class="sd-lower-grid">
+
+        <!-- SYSTEM HEALTH -->
+
+        <div class="sd-panel">
+
+            <div class="sd-panel-header">
+
+                <div class="sd-panel-title">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    System Health
+                </div>
+
+                <span class="sd-badge">
+                    LIVE
+                </span>
+
+            </div>
+
+
+            <div class="sd-health">
+
+                <div class="sd-health-row">
+
+                    <div class="sd-health-icon">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+
+                    <div class="sd-health-info">
+
+                        <strong>
+                            Hostname
+                        </strong>
+
+                        <span id="healthHostname">
+                            Loading...
+                        </span>
+
+                    </div>
+
+                    <div class="sd-health-status">
+                        ONLINE
+                    </div>
+
+                </div>
+
+
+                <div class="sd-health-row">
+
+                    <div class="sd-health-icon">
+                        <i class="fa-solid fa-linux"></i>
+                    </div>
+
+                    <div class="sd-health-info">
+
+                        <strong>
+                            Operating System
+                        </strong>
+
+                        <span id="healthOS">
+                            Loading...
+                        </span>
+
+                    </div>
+
+                    <div class="sd-health-status">
+                        OK
+                    </div>
+
+                </div>
+
+
+                <div class="sd-health-row">
+
+                    <div class="sd-health-icon">
+                        <i class="fa-solid fa-hard-drive"></i>
+                    </div>
+
+                    <div class="sd-health-info">
+
+                        <strong>
+                            Disk Usage
+                        </strong>
+
+                        <span id="healthDisk">
+                            Loading...
+                        </span>
+
+                    </div>
+
+                    <div class="sd-health-status">
+                        OK
+                    </div>
+
+                </div>
+
+
+                <div class="sd-health-row">
+
+                    <div class="sd-health-icon">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+
+                    <div class="sd-health-info">
+
+                        <strong>
+                            Uptime
+                        </strong>
+
+                        <span id="healthUptime">
+                            Loading...
+                        </span>
+
+                    </div>
+
+                    <div class="sd-health-status">
+                        ACTIVE
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- NETWORK INTERFACES -->
+
+        <div class="sd-panel">
+
+            <div class="sd-panel-header">
+
+                <div class="sd-panel-title">
+                    <i class="fa-solid fa-network-wired"></i>
+                    Network Interfaces
+                </div>
+
+                <span
+                    class="sd-badge"
+                    id="interfaceCount">
+                    0
+                </span>
+
+            </div>
+
+
+            <div
+                class="sd-interface-grid"
+                id="interfaceGrid">
+
+                <div class="sd-empty">
+                    Loading interfaces...
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         SECURITY EVENTS
+    ======================================================= -->
+
+    <section
+        class="sd-panel"
+        style="margin-top:14px;">
+
+        <div class="sd-panel-header">
+
+            <div class="sd-panel-title">
+                <i class="fa-solid fa-list-check"></i>
+                Recent Security Events
+            </div>
+
+            <span class="sd-badge">
+                LIVE
+            </span>
+
+        </div>
+
+
+        <div
+            class="sd-events"
+            id="securityEvents">
+
+            <div class="sd-empty">
+                Loading security events...
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -91,4 +91,4 @@ Manual tests: verify live rates, add/remove a block for an authorized test phone
 - The shared runtime directory contains private network metadata and a per-session key. Trust local processes with write access; do not expose the app or folder publicly. Do not commit runtime, captures, credentials, backups or virtual environments.
 - Clear all blocks from the dashboard; if it becomes unavailable, stop the Windows security agent to release its temporary WinDivert handles.
 
-This repository is the modern source-only Windows/WSL version. Original native-Linux files and local runtime data are not included in the export.
+This repository contains both the modern Windows/WSL version and the original native-Ubuntu source. See [source layout and compatibility notes](docs/SOURCE_LAYOUT.md). Local runtime data and credentials are excluded.

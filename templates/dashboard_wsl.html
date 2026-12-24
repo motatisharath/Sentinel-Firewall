@@ -1,0 +1,77 @@
+{% extends "dashboard.html" %}
+{% block content %}
+<section id="hotspot-devices" style="margin:0 0 14px;padding:16px 20px;border:1px solid #294b82;border-radius:12px;background:#14213d;color:#f1f5f9">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
+    <strong>Windows hotspot monitor</strong>
+    <span id="hotspotStatus" role="status" style="font-weight:600">Connecting…</span>
+  </div>
+  <p style="margin:8px 0;color:#cbd5e1;font-size:13px">Read-only preview — firewall enforcement and threat detection are not connected. CPU and memory describe the WSL environment.</p>
+  <p id="hotspotDetails" style="font-size:13px;margin:10px 0"></p>
+  <div style="overflow:auto">
+    <table style="width:100%;border-collapse:collapse;text-align:left;font-size:13px;min-width:480px">
+      <thead>
+        <tr><th style="padding:7px">Observed IPv4 client</th><th>Upload</th><th>Download</th><th>Activity</th></tr>
+      </thead>
+      <tbody id="hotspotRows"></tbody>
+    </table>
+  </div>
+</section>
+{{ super() }}
+<script>
+(() => {
+ const status = document.getElementById("hotspotStatus");
+ const details = document.getElementById("hotspotDetails");
+ const rows = document.getElementById("hotspotRows");
+ const formatBytes = n => n >= 1048576 ? (n/1048576).toFixed(2)+" MiB" : (n/1024).toFixed(2)+" KiB";
+ let pending = false;
+ function cell(tr, value) {
+   const td = document.createElement("td");
+   td.style.padding = "7px";
+   td.style.borderTop = "1px solid #294b82";
+   td.textContent = value;
+   tr.appendChild(td);
+ }
+ async function refresh() {
+   if (pending) return;
+   pending = true;
+   try {
+     const response = await fetch("/api/hotspot", {cache:"no-store",credentials:"same-origin"});
+     if (!response.ok) throw new Error("Unavailable");
+     const data = await response.json();
+     status.textContent = data.live ? "LIVE" : data.success ? "AGENT OFFLINE • last snapshot" : "NO DATA";
+     status.style.color = data.live ? "#86efac" : "#fdba74";
+     details.textContent = data.success
+       ? data.gateway + "  |  " + data.network + "  |  " + data.observed_clients + " observed clients this session"
+       : "Start the Windows hotspot agent to receive data.";
+     rows.replaceChildren();
+     for (const item of data.clients || []) {
+       const tr = document.createElement("tr");
+       cell(tr, item.ip);
+       cell(tr, formatBytes(item.upload_bytes));
+       cell(tr, formatBytes(item.download_bytes));
+       cell(tr, data.live ? item.recently_active ? "Recent traffic" : "Idle" : "Snapshot");
+       rows.appendChild(tr);
+     }
+   } catch {
+     status.textContent = "NO DATA";
+     status.style.color = "#fdba74";
+     details.textContent = "Cannot reach the WSL monitoring API.";
+     rows.replaceChildren();
+   } finally { pending = false; }
+ }
+ document.addEventListener("DOMContentLoaded", () => {
+   document.querySelectorAll(".sidebar nav a").forEach(a => {
+     if (a.getAttribute("href") === "/devices") a.setAttribute("href", "/#hotspot-devices");
+     else if (a.getAttribute("href") !== "/") {
+       a.removeAttribute("href");
+       a.setAttribute("aria-disabled", "true");
+       a.title = "Not available in read-only WSL preview";
+       a.style.opacity = ".45";
+     }
+   });
+   refresh();
+   setInterval(refresh, 2000);
+ });
+})();
+</script>
+{% endblock %}

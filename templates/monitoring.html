@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Monitoring{% endblock %}
+
+{% block content %}
+
+<div class="soc-page">
+
+    <!-- HERO -->
+    <section class="soc-hero">
+        <div class="soc-hero-left">
+            <div class="soc-eyebrow">
+                <span class="soc-live-dot"></span>
+                SENTINEL SECURITY OPERATIONS CENTER
+            </div>
+            <h2>Live Network Intelligence</h2>
+            <p>
+                Real-time visibility across the Sentinel gateway,
+                Raspberry Pi access point and connected clients.
+            </p>
+        </div>
+
+        <div class="soc-hero-right">
+            <div class="soc-live-badge">
+                <span class="soc-live-dot"></span>
+                LIVE
+            </div>
+            <div class="soc-last-update">
+                Last update <strong id="socLastUpdate">--:--:--</strong>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- METRICS -->
+    <section class="soc-metrics">
+
+        <article class="soc-metric">
+            <div class="soc-metric-icon blue">
+                <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <div>
+                <span>PACKETS CAPTURED</span>
+                <strong id="socPackets">0</strong>
+                <small>Live packet counter</small>
+            </div>
+        </article>
+
+        <article class="soc-metric">
+            <div class="soc-metric-icon green">
+                <i class="fa-solid fa-network-wired"></i>
+            </div>
+            <div>
+                <span>CONNECTED DEVICES</span>
+                <strong id="socDevices">0</strong>
+                <small>Visible network hosts</small>
+            </div>
+        </article>
+
+        <article class="soc-metric">
+            <div class="soc-metric-icon purple">
+                <i class="fa-solid fa-right-left"></i>
+            </div>
+            <div>
+                <span>ACTIVE FLOWS</span>
+                <strong id="socFlows">0</strong>
+                <small>IP / protocol / port flows</small>
+            </div>
+        </article>
+
+        <article class="soc-metric">
+            <div class="soc-metric-icon orange">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <span>SECURITY STATUS</span>
+                <strong id="socThreats">SECURE</strong>
+                <small id="socThreatSub">No active alerts</small>
+            </div>
+        </article>
+
+    </section>
+
+
+    <!-- TOPOLOGY -->
+    <section class="soc-panel">
+
+        <div class="soc-panel-head">
+            <div>
+                <div class="soc-kicker">NETWORK TOPOLOGY</div>
+                <h3>Traffic Path</h3>
+            </div>
+
+            <span class="soc-status-pill">
+                <span class="soc-live-dot"></span>
+                Monitoring
+            </span>
+        </div>
+
+        <div class="soc-topology">
+
+            <div class="soc-node internet-node">
+                <div class="soc-node-icon">
+                    <i class="fa-solid fa-globe"></i>
+                </div>
+                <strong>Internet</strong>
+                <small>External Network</small>
+            </div>
+
+            <div class="soc-link">
+                <span></span>
+            </div>
+
+            <div class="soc-node sentinel-node">
+                <div class="soc-node-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <strong>Sentinel Firewall</strong>
+                <small id="topologyGateway">10.50.0.1</small>
+                <em>nftables</em>
+            </div>
+
+            <div class="soc-link">
+                <span></span>
+            </div>
+
+            <div class="soc-node pi-node">
+                <div class="soc-node-icon">
+                    <i class="fa-brands fa-raspberry-pi"></i>
+                </div>
+                <strong>Raspberry Pi 5</strong>
+                <small id="piAddress">Detecting...</small>
+                <em>Wi-Fi Access Point</em>
+            </div>
+
+            <div class="soc-client-branch">
+                <div class="soc-branch-line"></div>
+                <div class="soc-client-placeholder">
+                    <i class="fa-solid fa-wifi"></i>
+                    <div>
+                        <strong id="piClientCount">Waiting for client telemetry</strong>
+                        <small>Pi hotspot clients will appear here</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- DEVICES -->
+    <section class="soc-panel">
+
+        <div class="soc-panel-head">
+            <div>
+                <div class="soc-kicker">ENDPOINT VISIBILITY</div>
+                <h3>Connected Devices</h3>
+            </div>
+
+            <span class="soc-count" id="deviceCountBadge">0 devices</span>
+        </div>
+
+        <div id="socDevicesGrid" class="soc-devices-grid">
+            <div class="soc-empty">
+                <i class="fa-solid fa-satellite-dish"></i>
+                <strong>Waiting for device telemetry</strong>
+                <span>Sentinel is collecting network activity.</span>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- TRAFFIC -->
+    <section class="soc-panel">
+
+        <div class="soc-panel-head">
+            <div>
+                <div class="soc-kicker">NETWORK INTELLIGENCE</div>
+                <h3>Top Packets</h3>
+            </div>
+
+            <span class="soc-status-pill">
+                <span class="soc-live-dot"></span>
+                Packet ranking
+            </span>
+        </div>
+
+        <div class="soc-table-wrap">
+            <table class="soc-table">
+                <thead>
+                    <tr>
+                        <th>RANK</th>
+                        <th>DOMAIN</th>
+                        <th>IP ADDRESS</th>
+                        <th>PROTOCOL</th>
+                        <th>PORT</th>
+                        <th>PACKETS</th>
+                        <th>BYTES</th>
+                        <th>DIRECTION</th>
+                    </tr>
+                </thead>
+                <tbody id="socTrafficBody">
+                    <tr>
+                        <td colspan="8" class="soc-table-empty">
+                            Waiting for traffic...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+
+    <!-- SECURITY -->
+    <section class="soc-security-grid">
+
+        <article class="soc-panel soc-security-panel">
+            <div class="soc-panel-head">
+                <div>
+                    <div class="soc-kicker">SECURITY MONITOR</div>
+                    <h3>Security Activity</h3>
+                </div>
+                <span
+                    class="soc-status-pill green-pill"
+                    id="securityStatus"
+                >
+                    NORMAL
+                </span>
+            </div>
+
+            <div class="soc-security-state">
+                <div class="soc-security-icon">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <div>
+                    <strong id="securityMessage">
+                        No active security alerts
+                    </strong>
+
+                    <span id="securityDetails">
+                        Local threat detection will appear here.
+                    </span>
+                </div>
+            </div>
+        </article>
+
+        <article class="soc-panel">
+            <div class="soc-panel-head">
+                <div>
+                    <div class="soc-kicker">SYSTEM HEALTH</div>
+                    <h3>Firewall Host</h3>
+                </div>
+            </div>
+
+            <div class="soc-health-grid">
+                <div>
+                    <span>CPU</span>
+                    <strong id="socCpu">0%</strong>
+                </div>
+                <div>
+                    <span>RAM</span>
+                    <strong id="socRam">0%</strong>
+                </div>
+                <div>
+                    <span>DISK</span>
+                    <strong id="socDisk">0%</strong>
+                </div>
+                <div>
+                    <span>INTERNET</span>
+                    <strong id="socInternet">Checking</strong>
+                </div>
+            </div>
+        </article>
+
+    </section>
+
+</div>
+
+{% endblock %}

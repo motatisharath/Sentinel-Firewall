@@ -1,0 +1,1016 @@
+{% extends "base.html" %}
+
+{% block title %}Security Intelligence - Sentinel Firewall{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================================
+   SENTINEL FIREWALL — SECURITY INTELLIGENCE
+   Page-scoped styles; does not modify the global dashboard.
+   ========================================================= */
+
+.security-intelligence-page {
+    width: 100%;
+    max-width: 1700px;
+    margin: 0 auto;
+    color: #e2e8f0;
+}
+
+.security-intelligence-page * {
+    box-sizing: border-box;
+}
+
+.si-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 26px 28px;
+    margin-bottom: 22px;
+    border: 1px solid #294875;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 95% 0%, rgba(59,130,246,.15), transparent 32%),
+        linear-gradient(135deg, #172c4d, #101e35);
+}
+
+.si-hero-content {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-width: 0;
+}
+
+.si-hero-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+    background: rgba(59,130,246,.16);
+    border: 1px solid rgba(96,165,250,.22);
+    color: #60a5fa;
+    font-size: 28px;
+}
+
+.si-hero h1 {
+    margin: 0;
+    color: #f8fafc;
+    font-size: clamp(23px, 2vw, 30px);
+    font-weight: 800;
+}
+
+.si-hero p {
+    margin: 7px 0 0;
+    color: #9bb1d1;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.si-engine-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border: 1px solid rgba(34,197,94,.23);
+    border-radius: 999px;
+    background: rgba(34,197,94,.08);
+    color: #4ade80;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.si-engine-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 10px rgba(34,197,94,.5);
+}
+
+.security-engine-status.status-offline {
+    color: #f87171;
+    background: rgba(239,68,68,.08);
+    border-color: rgba(239,68,68,.25);
+}
+
+/* Summary cards */
+
+.si-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.si-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    min-height: 125px;
+    padding: 22px;
+    border: 1px solid #294875;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #172a46, #101e35);
+}
+
+.si-stat-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    font-size: 22px;
+}
+
+.si-threat-icon { color: #60a5fa; background: rgba(59,130,246,.15); }
+.si-score-icon { color: #c084fc; background: rgba(168,85,247,.15); }
+.si-event-icon { color: #fbbf24; background: rgba(245,158,11,.15); }
+.si-status-icon { color: #4ade80; background: rgba(34,197,94,.15); }
+
+.si-stat-content { min-width: 0; }
+
+.si-stat-label {
+    color: #8ba5ca;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .65px;
+}
+
+.si-stat-value {
+    margin-top: 5px;
+    color: #f8fafc;
+    font-size: 27px;
+    font-weight: 850;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.si-stat-description {
+    margin-top: 6px;
+    color: #7892b6;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.threat-normal { color: #4ade80 !important; }
+
+/* Panels */
+
+.si-panel {
+    margin-bottom: 22px;
+    overflow: hidden;
+    border: 1px solid #294875;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #142640, #101e35);
+    box-shadow: 0 7px 22px rgba(0,0,0,.09);
+}
+
+.si-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 72px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #294875;
+}
+
+.si-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.si-panel-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: rgba(59,130,246,.14);
+    color: #60a5fa;
+    font-size: 20px;
+}
+
+.si-panel-heading h2 {
+    margin: 0;
+    color: #f1f5f9;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.si-panel-heading p {
+    margin: 5px 0 0;
+    color: #8199bc;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.si-refresh-button {
+    min-height: 39px;
+    padding: 9px 14px;
+    border: 1px solid #3978ed;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.si-refresh-button:hover { background: #3b82f6; }
+.si-refresh-button:disabled { opacity: .65; cursor: wait; }
+
+.si-panel-body { padding: 22px; }
+
+/* Current analysis */
+
+.si-analysis-content {
+    min-height: 120px;
+    padding: 24px;
+}
+
+.security-protected-state {
+    text-align: center;
+    padding: 14px;
+}
+
+.protected-icon {
+    margin-bottom: 8px;
+    color: #4ade80;
+    font-size: 26px;
+}
+
+.security-protected-state h3 {
+    margin: 0 0 7px;
+    color: #f8fafc;
+    font-size: 20px;
+}
+
+.security-protected-state p {
+    margin: 0;
+    color: #91a8ca;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.protected-badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: rgba(34,197,94,.1);
+    color: #4ade80;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.intelligence-error {
+    text-align: center;
+    padding: 18px;
+}
+
+.intelligence-error h3 { color: #f87171; }
+.intelligence-error p { color: #9bb1d1; line-height: 1.6; }
+
+/* Expandable analysis */
+
+.si-explorer {
+    margin-bottom: 22px;
+    overflow: hidden;
+    border: 1px solid #294875;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #142640, #101e35);
+}
+
+.si-explorer summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 22px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.si-explorer summary::-webkit-details-marker { display: none; }
+.si-explorer summary:hover { background: rgba(59,130,246,.045); }
+
+.si-explorer[open] summary {
+    border-bottom: 1px solid #294875;
+}
+
+.si-explorer-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(59,130,246,.15);
+    color: #60a5fa;
+    font-size: 23px;
+}
+
+.si-explorer-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.si-explorer-title strong {
+    display: block;
+    color: #f1f5f9;
+    font-size: 16px;
+}
+
+.si-explorer-title small {
+    display: block;
+    margin-top: 5px;
+    color: #8ba5ca;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.si-explorer-toggle {
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.si-explorer-toggle span {
+    display: inline-block;
+    margin-left: 7px;
+    font-size: 16px;
+    transition: transform .15s ease;
+}
+
+.si-explorer[open] .si-explorer-toggle span {
+    transform: rotate(180deg);
+}
+
+.si-explorer-content { padding: 22px; }
+
+.si-analysis-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 18px;
+}
+
+.si-subpanel {
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid #294875;
+    border-radius: 12px;
+    background: rgba(8,20,37,.38);
+}
+
+.si-subpanel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.si-subpanel-header h3 {
+    margin: 0;
+    color: #f1f5f9;
+    font-size: 14px;
+}
+
+.si-subpanel-header span {
+    color: #7892b6;
+    font-size: 10px;
+    text-align: right;
+}
+
+.si-top-sites,
+.si-recommendations {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.si-site-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid rgba(41,72,117,.8);
+    border-radius: 9px;
+    background: #12233b;
+}
+
+.si-site-name {
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.si-site-ip {
+    margin-top: 5px;
+    color: #7892b6;
+    font-family: monospace;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.si-site-count {
+    color: #60a5fa;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.si-site-count small {
+    display: block;
+    margin-top: 4px;
+    color: #7892b6;
+    font-size: 9px;
+    font-weight: 500;
+}
+
+.si-empty-state {
+    padding: 24px 12px;
+    color: #8199bc;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.si-data-note,
+.si-analysis-updated {
+    margin: 13px 0 0;
+    color: #7188aa;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.si-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px;
+    border: 1px solid rgba(41,72,117,.8);
+    border-radius: 9px;
+    background: #12233b;
+}
+
+.si-tip-number {
+    display: grid;
+    place-items: center;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(59,130,246,.15);
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.si-tip strong {
+    display: block;
+    color: #e2e8f0;
+    font-size: 11px;
+}
+
+.si-tip p {
+    margin: 5px 0 0;
+    color: #8ba5ca;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* Attack detection */
+
+.si-attack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding: 20px;
+}
+
+.si-attack-card {
+    min-width: 0;
+    min-height: 170px;
+    padding: 19px;
+    border: 1px solid #294875;
+    border-left: 3px solid #3b82f6;
+    border-radius: 12px;
+    background: #112139;
+}
+
+.si-attack-card:nth-child(2) { border-left-color: #f59e0b; }
+.si-attack-card:nth-child(3) { border-left-color: #a855f7; }
+
+.si-attack-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.si-attack-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    background: rgba(59,130,246,.15);
+    color: #60a5fa;
+    font-size: 20px;
+}
+
+.si-attack-count {
+    padding: 6px 10px;
+    border: 1px solid #294875;
+    border-radius: 8px;
+    background: #172d4a;
+    color: #60a5fa;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.si-attack-name {
+    color: #f1f5f9;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.si-attack-description {
+    margin-top: 7px;
+    color: #8199bc;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.si-attack-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 18px;
+    color: #4ade80;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.si-attack-status span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+/* Lower panels */
+
+.si-lower-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.si-recommendation-list { padding: 18px; }
+
+.security-recommendation {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px;
+    margin-bottom: 10px;
+    border: 1px solid #294875;
+    border-radius: 10px;
+    background: #12233b;
+}
+
+.security-recommendation:last-child { margin-bottom: 0; }
+
+.recommendation-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(59,130,246,.14);
+    color: #60a5fa;
+}
+
+.security-recommendation strong {
+    color: #e2e8f0;
+    font-size: 11px;
+}
+
+.security-recommendation p {
+    margin: 5px 0 0;
+    color: #8ba5ca;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.si-engine-info { padding: 10px 18px 18px; }
+
+.engine-info-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(41,72,117,.6);
+    font-size: 11px;
+}
+
+.engine-info-row:last-child { border-bottom: 0; }
+.engine-info-row span { color: #8199bc; }
+.engine-info-row strong { color: #e2e8f0; text-align: right; overflow-wrap: anywhere; }
+.engine-disabled { color: #4ade80 !important; }
+
+/* Event history */
+
+.si-table-wrapper { width: 100%; overflow-x: auto; }
+
+.security-events-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.security-events-table th {
+    padding: 13px 15px;
+    background: rgba(7,18,34,.25);
+    border-bottom: 1px solid #294875;
+    color: #8199bc;
+    font-size: 9px;
+    font-weight: 800;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.security-events-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid rgba(41,72,117,.5);
+    color: #dbe4f0;
+    font-size: 11px;
+}
+
+.security-events-table tr:last-child td { border-bottom: 0; }
+
+.security-table-empty {
+    padding: 28px !important;
+    color: #8199bc !important;
+    text-align: center;
+}
+
+@media (max-width: 1100px) {
+    .si-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .si-lower-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 850px) {
+    .si-analysis-grid { grid-template-columns: 1fr; }
+    .si-attack-grid { grid-template-columns: 1fr; }
+    .si-hero { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 550px) {
+    .si-summary-grid { grid-template-columns: 1fr; }
+    .si-panel-header { align-items: flex-start; flex-direction: column; }
+    .si-hero { padding: 20px; }
+    .si-hero-content { align-items: flex-start; }
+    .si-explorer summary { align-items: flex-start; flex-wrap: wrap; padding: 16px; }
+    .si-explorer-toggle { width: 100%; margin-left: 58px; }
+    .si-explorer-content { padding: 12px; }
+    .si-subpanel { padding: 13px; }
+    .si-site-row { grid-template-columns: minmax(0, 1fr); }
+    .si-site-count { text-align: left; }
+    .si-site-count small { display: inline; margin-left: 5px; }
+}
+</style>
+
+<div class="security-intelligence-page">
+
+    <!-- Page header -->
+    <section class="si-hero">
+        <div class="si-hero-content">
+            <div class="si-hero-icon">🛡</div>
+            <div>
+                <h1>Security Intelligence</h1>
+                <p>Local rule-based security analysis and threat detection</p>
+            </div>
+        </div>
+
+        <div id="engineStatusBadge" class="si-engine-badge security-engine-status status-online">
+            <span class="si-engine-dot status-dot"></span>
+            <span id="engineStatus">ENGINE ACTIVE</span>
+        </div>
+    </section>
+
+    <!-- Summary -->
+    <section class="si-summary-grid">
+
+        <article class="si-stat-card">
+            <div class="si-stat-icon si-threat-icon">⚠</div>
+            <div class="si-stat-content">
+                <div class="si-stat-label">THREAT LEVEL</div>
+                <div id="threatLevel" class="si-stat-value threat-normal">NORMAL</div>
+                <div class="si-stat-description">Current security assessment</div>
+            </div>
+        </article>
+
+        <article class="si-stat-card">
+            <div class="si-stat-icon si-score-icon">◈</div>
+            <div class="si-stat-content">
+                <div class="si-stat-label">THREAT SCORE</div>
+                <div id="threatScore" class="si-stat-value">0</div>
+                <div class="si-stat-description">Local rule-based score</div>
+            </div>
+        </article>
+
+        <article class="si-stat-card">
+            <div class="si-stat-icon si-event-icon">●</div>
+            <div class="si-stat-content">
+                <div class="si-stat-label">ACTIVE EVENTS</div>
+                <div id="activeEvents" class="si-stat-value">0</div>
+                <div class="si-stat-description">Currently tracked threats</div>
+            </div>
+        </article>
+
+        <article class="si-stat-card">
+            <div class="si-stat-icon si-status-icon">✓</div>
+            <div class="si-stat-content">
+                <div class="si-stat-label">SECURITY STATUS</div>
+                <div id="securityStatus" class="si-stat-value threat-normal">NORMAL</div>
+                <div class="si-stat-description">Firewall security state</div>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- Current analysis -->
+    <section class="si-panel">
+        <header class="si-panel-header">
+            <div class="si-panel-heading">
+                <div class="si-panel-icon">🛡</div>
+                <div>
+                    <h2>Current Security Analysis</h2>
+                    <p>Most significant active security event</p>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                id="refreshIntelligenceBtn"
+                class="si-refresh-button"
+                onclick="refreshSecurityIntelligence()">
+                ↻ Refresh Analysis
+            </button>
+        </header>
+
+        <div id="currentAnalysis" class="si-analysis-content">
+            <div class="security-protected-state">
+                <div class="protected-icon">✓</div>
+                <h3>No Active Threats</h3>
+                <p>Sentinel has not detected any active security events.</p>
+                <div class="protected-badge">SYSTEM PROTECTED</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Expandable traffic analysis -->
+    <details class="si-explorer" id="trafficAnalysisExplorer">
+        <summary>
+            <span class="si-explorer-icon">⌕</span>
+            <span class="si-explorer-title">
+                <strong>Traffic Analysis &amp; Recommendations</strong>
+                <small>Expand to inspect observed destinations and practical next steps.</small>
+            </span>
+            <span class="si-explorer-toggle">OPEN ANALYSIS <span>⌄</span></span>
+        </summary>
+
+        <div class="si-explorer-content">
+            <div class="si-analysis-grid">
+
+                <section class="si-subpanel">
+                    <header class="si-subpanel-header">
+                        <h3>Top Traffic Destinations</h3>
+                        <span>Sorted by observed packets</span>
+                    </header>
+
+                    <div id="topTrafficSites" class="si-top-sites" aria-live="polite">
+                        <div class="si-empty-state">Loading observed traffic…</div>
+                    </div>
+
+                    <p class="si-data-note">
+                        Domains appear only when Sentinel has learned a DNS or TLS name.
+                        IP-only destinations are labelled honestly; shared/CDN IPs are not guessed.
+                    </p>
+                </section>
+
+                <section class="si-subpanel">
+                    <header class="si-subpanel-header">
+                        <h3>Recommended Next Steps</h3>
+                        <span>Local rule-based guidance</span>
+                    </header>
+
+                    <div id="trafficRecommendations" class="si-recommendations">
+                        <article class="si-tip">
+                            <span class="si-tip-number">1</span>
+                            <div>
+                                <strong>Review unfamiliar destinations</strong>
+                                <p>Check domains or IP addresses you do not recognize before creating a block rule.</p>
+                            </div>
+                        </article>
+
+                        <article class="si-tip">
+                            <span class="si-tip-number">2</span>
+                            <div>
+                                <strong>Investigate repeated connection attempts</strong>
+                                <p>Use the attack counters and security event history to validate suspicious activity.</p>
+                            </div>
+                        </article>
+
+                        <article class="si-tip">
+                            <span class="si-tip-number">3</span>
+                            <div>
+                                <strong>Use category blocking carefully</strong>
+                                <p>Open Firewall → Predefined Categories to manage social, streaming, or gaming domains.</p>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+            </div>
+
+            <div class="si-analysis-updated" id="trafficAnalysisUpdated">
+                Traffic analysis has not refreshed yet.
+            </div>
+        </div>
+    </details>
+
+    <!-- Attack detection -->
+    <section class="si-panel">
+        <header class="si-panel-header">
+            <div class="si-panel-heading">
+                <div class="si-panel-icon">⚡</div>
+                <div>
+                    <h2>Attack Detection</h2>
+                    <p>Security events detected by Sentinel</p>
+                </div>
+            </div>
+
+            <span class="protected-badge">LOCAL DETECTION</span>
+        </header>
+
+        <div class="si-attack-grid">
+
+            <article class="si-attack-card">
+                <div class="si-attack-top">
+                    <div class="si-attack-icon">◎</div>
+                    <span id="portScanCount" class="si-attack-count">0</span>
+                </div>
+                <div class="si-attack-name">PORT SCAN</div>
+                <div class="si-attack-description">Network reconnaissance and port discovery activity.</div>
+                <div class="si-attack-status"><span></span>MONITORING</div>
+            </article>
+
+            <article class="si-attack-card">
+                <div class="si-attack-top">
+                    <div class="si-attack-icon">≋</div>
+                    <span id="synFloodCount" class="si-attack-count">0</span>
+                </div>
+                <div class="si-attack-name">SYN FLOOD</div>
+                <div class="si-attack-description">Excessive SYN connection activity.</div>
+                <div class="si-attack-status"><span></span>MONITORING</div>
+            </article>
+
+            <article class="si-attack-card">
+                <div class="si-attack-top">
+                    <div class="si-attack-icon">↯</div>
+                    <span id="connectionRateCount" class="si-attack-count">0</span>
+                </div>
+                <div class="si-attack-name">CONNECTION RATE</div>
+                <div class="si-attack-description">Abnormally high connection frequency.</div>
+                <div class="si-attack-status"><span></span>MONITORING</div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- Recommendations and engine information -->
+    <div class="si-lower-grid">
+
+        <section class="si-panel">
+            <header class="si-panel-header">
+                <div class="si-panel-heading">
+                    <div class="si-panel-icon">✓</div>
+                    <div>
+                        <h2>Recommended Actions</h2>
+                        <p>Security recommendations based on local analysis</p>
+                    </div>
+                </div>
+            </header>
+
+            <div id="recommendations" class="si-recommendation-list">
+                <article class="security-recommendation">
+                    <div class="recommendation-icon">✓</div>
+                    <div>
+                        <strong>System operating normally</strong>
+                        <p>No immediate security action is required while no active threats are reported.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="si-panel">
+            <header class="si-panel-header">
+                <div class="si-panel-heading">
+                    <div class="si-panel-icon">⚙</div>
+                    <div>
+                        <h2>Intelligence Engine</h2>
+                        <p>Sentinel analysis architecture</p>
+                    </div>
+                </div>
+            </header>
+
+            <div class="si-engine-info">
+                <div class="engine-info-row">
+                    <span>Engine</span>
+                    <strong id="engineName">Sentinel Local Security Intelligence</strong>
+                </div>
+                <div class="engine-info-row">
+                    <span>Version</span>
+                    <strong id="engineVersion">1.0</strong>
+                </div>
+                <div class="engine-info-row">
+                    <span>Analysis Mode</span>
+                    <strong id="engineMode">LOCAL_RULE_BASED</strong>
+                </div>
+                <div class="engine-info-row">
+                    <span>External AI</span>
+                    <strong id="externalAI" class="engine-disabled">Disabled</strong>
+                </div>
+                <div class="engine-info-row">
+                    <span>LLM</span>
+                    <strong id="llmStatus" class="engine-disabled">Disabled</strong>
+                </div>
+                <div class="engine-info-row">
+                    <span>Cloud API</span>
+                    <strong id="cloudAPI" class="engine-disabled">Disabled</strong>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Security event history -->
+    <section class="si-panel">
+        <header class="si-panel-header">
+            <div class="si-panel-heading">
+                <div class="si-panel-icon">▤</div>
+                <div>
+                    <h2>Security Event History</h2>
+                    <p>Recent security events recorded by Sentinel</p>
+                </div>
+            </div>
+            <span class="protected-badge">LIVE</span>
+        </header>
+
+        <div class="si-table-wrapper">
+            <table class="security-events-table">
+                <thead>
+                    <tr>
+                        <th>TIME</th>
+                        <th>ATTACK TYPE</th>
+                        <th>SEVERITY</th>
+                        <th>SOURCE IP</th>
+                        <th>ACTION</th>
+                        <th>DURATION</th>
+                    </tr>
+                </thead>
+
+                <tbody id="securityEventsTable">
+                    <tr>
+                        <td colspan="6" class="security-table-empty">
+                            No security events detected.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
