@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import socket
 from threading import RLock
 import time
@@ -17,7 +18,7 @@ DEFAULT_FILE = "/mnt/d/Projects/sentinel-runtime/hotspot.json"
 COUNTERS = ("upload_packets", "download_packets", "upload_bytes", "download_bytes")
 RATES = ("upload_bytes_per_second", "download_bytes_per_second")
 LOCK = RLock()
-HISTORY = deque(maxlen=90)
+HISTORY = deque(maxlen=180)
 EVENTS = deque(maxlen=150)
 SESSION_ID = None
 LAST_SAMPLE = None
@@ -31,12 +32,38 @@ def bounded_number(value):
     return value
 
 
+def safe_name(value):
+    return "".join(c for c in value if c.isprintable()).strip()[:80] if isinstance(value,str) else None
+
+
+def safe_mac(value):
+    if not isinstance(value,str):return None
+    value=value.replace("-",":").lower()
+    if re.fullmatch(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}",value) and value!="00:00:00:00:00:00" and not int(value[:2],16)&1:return value
+    return None
+
+
+def sample_history(data, stamp):
+    rows=[]
+    previous=None
+    raw=data.get("history",[])
+    if not isinstance(raw,list):return rows
+    for row in raw[-180:]:
+        try:
+            dt=datetime.fromisoformat(row["time"])
+            if dt.tzinfo is None or dt>stamp or (previous and dt<=previous):continue
+            rows.append(dict(time=dt.isoformat(),download=bounded_number(row["download"]),upload=bounded_number(row["upload"])))
+            previous=dt
+        except (TypeError,ValueError,KeyError,OverflowError):pass
+    return rows
+
+
 def read_hotspot(path=None, now=None):
     now = time.time() if now is None else now
     path = Path(path or os.environ.get("SENTINEL_HOTSPOT_STATE", DEFAULT_FILE))
     unavailable = dict(available=False, live=False, status="unavailable", gateway=None, network=None,
                        interface=None, observed_clients=0, clients=[], timestamp=None, age_seconds=None,
-                       session_id=None, totals={key: None for key in COUNTERS + RATES})
+                       session_id=None, samples=[], sample_interval=None, totals={key: None for key in COUNTERS + RATES})
     try:
         with path.open("rb") as f:
             raw = f.read(2_000_001)
@@ -65,7 +92,8 @@ def read_hotspot(path=None, now=None):
                 raise ValueError("Invalid client address")
             seen.add(ip)
             last_seen = bounded_number(row["last_seen"])
-            clients.append(dict(ip=str(ip), last_seen=last_seen, recently_active=live and 0 <= now-last_seen <= 60,
+            clients.append(dict(ip=str(ip), last_seen=last_seen, mac=safe_mac(row.get("mac")), hostname=safe_name(row.get("hostname")),
+                                hostname_source=row.get("hostname_source") if row.get("hostname_source") in ("DHCP","Reverse DNS") else None, recently_active=live and 0 <= now-last_seen <= 60,
                                 **{key: bounded_number(row[key]) for key in COUNTERS},
                                 **{key: bounded_number(row[key]) if live else None for key in RATES}))
         totals = {key: sum(row[key] for row in clients) for key in COUNTERS}
@@ -73,7 +101,7 @@ def read_hotspot(path=None, now=None):
         return dict(available=True, live=live, status=data["status"] if live or data["status"] != "running" else "stale",
                     gateway=str(gateway), network=str(net), interface=str(data.get("interface",""))[:100],
                     observed_clients=len(clients), clients=clients, timestamp=stamp.isoformat(),
-                    age_seconds=round(age,1), session_id=str(data.get("session_id",""))[:80], totals=totals)
+                    age_seconds=round(age,1), samples=sample_history(data,stamp), sample_interval=data.get("sample_interval") if type(data.get("sample_interval")) in (float,int) and .25<=data["sample_interval"]<=5 else None, session_id=str(data.get("session_id",""))[:80], totals=totals)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         return unavailable
 
@@ -102,11 +130,14 @@ def monitor_state(hotspot, now=None):
                 if row["ip"] not in OBSERVED:
                     OBSERVED.add(row["ip"])
                     record_event("Device", "Observed IPv4 client " + row["ip"] + ".", now)
-            if hotspot["live"] and hotspot["timestamp"] != LAST_SAMPLE:
-                LAST_SAMPLE = hotspot["timestamp"]
-                HISTORY.append(dict(time=LAST_SAMPLE,
+            if hotspot["live"] and (LAST_SAMPLE is None or hotspot["timestamp"]>LAST_SAMPLE):
+                samples=hotspot.get("samples") or [dict(time=hotspot["timestamp"],
                     download=hotspot["totals"]["download_bytes_per_second"],
-                    upload=hotspot["totals"]["upload_bytes_per_second"]))
+                    upload=hotspot["totals"]["upload_bytes_per_second"])]
+                for row in samples:
+                    if LAST_SAMPLE is None or row["time"]>LAST_SAMPLE:
+                        HISTORY.append(row)
+                        LAST_SAMPLE=row["time"]
         return list(HISTORY), list(EVENTS)
 
 
@@ -120,9 +151,17 @@ def system_summary():
                 uptime_seconds=max(0,int(time.time()-psutil.boot_time())))
 
 
+def traffic_state(path=None):
+    with LOCK:
+        hotspot=read_hotspot(path)
+        history,events=monitor_state(hotspot)
+    hotspot.pop("samples",None)
+    return dict(hotspot=hotspot,history=history,events=events)
+
+
 def console_state(path=None):
-    hotspot = read_hotspot(path)
-    history, events = monitor_state(hotspot)
+    traffic=traffic_state(path)
+    hotspot,history,events=traffic["hotspot"],traffic["history"],traffic["events"]
     from backend.security_control import state as security_state
     security=security_state()
     combined=sorted([*events,*security.get("events",[])],key=lambda e:e.get("time",""),reverse=True)[:200]

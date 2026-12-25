@@ -7,7 +7,7 @@ import secrets
 
 from flask import Blueprint, Flask, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
-from backend.wsl_console import console_state, read_hotspot
+from backend.wsl_console import console_state, read_hotspot, traffic_state
 from backend.security_control import change
 
 ROOT = Path(__file__).resolve().parent
@@ -98,6 +98,13 @@ def page(key):
 @require_admin
 def api_console():
     return jsonify(console_state())
+
+
+@main.get("/api/traffic")
+@require_admin
+def api_traffic():
+    snapshot=traffic_state()
+    return jsonify(hotspot=snapshot["hotspot"],history=snapshot["history"])
 
 
 @main.get("/api/hotspot")

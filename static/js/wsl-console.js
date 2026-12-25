@@ -1,10 +1,10 @@
 (() => {
 "use strict";
 const q = id => document.getElementById(id);
-let state = null, busy = false, timer = null, actionBusy = false, settingsDirty = false, noticeTimer = null;
+let state = null, busy = false, timer = null, actionBusy = false, settingsDirty = false, noticeTimer = null, fastBusy = false, fastSnapshot = null, chartFrame = 0;
 const preferences = {
     get(key, fallback) { try { return localStorage.getItem("sentinel.console."+key) || fallback; } catch { return fallback; } },
-    set(key, value) { try { localStorage.setItem("sentinel.console."+key,value); } catch {} }
+    set(key, value) { try { localStorage.setItem("sentinel.console."+key,value); return true; } catch { return false; } }
 };
 const valid = n => typeof n === "number" && Number.isFinite(n);
 const number = n => valid(n) ? Math.round(n).toLocaleString() : "—";
@@ -33,23 +33,48 @@ function appendRow(tbody,values,classes={}){
 function emptyRow(tbody,n,text){
     const tr=document.createElement("tr"), td=document.createElement("td");td.colSpan=n;td.textContent=text;td.className="empty";tr.append(td);tbody.append(tr)
 }
+function identity(c){
+    const raw=c.mac||state?.security?.neighbors?.[c.ip]||"";
+    const mac=raw.replace(/-/g,":").toLowerCase();
+    const validMac=/^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(mac)&&mac!=="00:00:00:00:00:00"&&!(parseInt(mac.slice(0,2),16)&1);
+    const key="deviceAlias."+(validMac?"mac."+mac:"ip."+c.ip);
+    const alias=preferences.get(key,"");
+    return {key,alias,mac:validMac?mac:"—",name:alias||c.hostname||"Unknown device",source:alias?(validMac?"Your nickname":"IP-based nickname"):c.hostname?(c.hostname_source||"Reported hostname"):"Not advertised"};
+}
+function renameDevice(c){
+    const n=identity(c);
+    const value=prompt("Device nickname (leave blank to remove). "+(n.mac==="—"?"Saved for this IP; IPs may be reassigned.":"Saved for this MAC on this browser."),n.alias||c.hostname||"");
+    if(value===null)return;
+    const label=value.trim().slice(0,80);
+    if(!preferences.set(n.key,label)){notice("Unable to save nickname in this browser.",false);return}
+    renderDevices();notice(label?"Device nickname saved.":"Device nickname removed.",true);
+}
 function renderDevices(){
     const tbody=q("deviceRows");if(!tbody)return;
     const h=state?.hotspot, detailed=tbody.dataset.detail==="true";
     const query=(q("deviceSearch")?.value||"").trim().toLowerCase();
-    const clients=(h?.clients||[]).filter(r=>r.ip.toLowerCase().includes(query)).sort((a,b)=>Number(b.recently_active)-Number(a.recently_active)||b.download_bytes-a.download_bytes);
+    const clients=(h?.clients||[]).filter(r=>{const n=identity(r);return (r.ip+" "+n.name+" "+n.mac).toLowerCase().includes(query)}).sort((a,b)=>Number(b.recently_active)-Number(a.recently_active)||b.download_bytes-a.download_bytes);
+    // Preserve keyboard focus rather than replacing a control while it is in use.
+    const focus=document.activeElement?.dataset?.deviceControl;
     tbody.replaceChildren();
-    if(!clients.length){emptyRow(tbody,detailed?9:4,h?.available?"No matching observed clients.":"Waiting for hotspot telemetry.");return}
+    if(!clients.length){emptyRow(tbody,detailed?10:5,h?.available?"No matching observed clients.":"Waiting for hotspot telemetry.");return}
     for(const c of clients){
+        const n=identity(c);
         const activity=h.live ? c.recently_active ? "Recent traffic" : "Idle" : "Last snapshot";
         const tone=h.live&&c.recently_active?"client-active":"client-idle";
-        const values=detailed?[c.ip,state?.security?.neighbors?.[c.ip]||"—",rate(c.upload_bytes_per_second),rate(c.download_bytes_per_second),bytes(c.upload_bytes),bytes(c.download_bytes),number(sum(c.upload_packets,c.download_packets)),activity]:[c.ip,bytes(c.upload_bytes),bytes(c.download_bytes),activity];
+        const values=detailed?[n.name,c.ip,n.mac,rate(c.upload_bytes_per_second),rate(c.download_bytes_per_second),bytes(c.upload_bytes),bytes(c.download_bytes),number(sum(c.upload_packets,c.download_packets)),activity]:[n.name,c.ip,bytes(c.upload_bytes),bytes(c.download_bytes),activity];
         appendRow(tbody,values,{[values.length-1]:tone});
-        if(detailed){const security=state?.security;const manual=security?.policy?.rules?.find(r=>r.id==="ip:"+c.ip);const td=document.createElement("td");const button=document.createElement("button");
-        button.className="button"+(manual?"":" danger");button.textContent=manual?"Unblock":"Block";button.disabled=!security?.ready||(security.pending&&!security.error)||actionBusy;
-        button.addEventListener("click",()=>{if(manual||confirm("Block forwarded IPv4 traffic for "+c.ip+"?"))postAction(manual?{action:"remove",id:manual.id}:{action:"add",kind:"ip",value:c.ip})});td.append(button);tbody.lastElementChild.append(td)}
-
+        const nameCell=tbody.lastElementChild.firstElementChild;
+        nameCell.classList.add("device-name");
+        const label=document.createElement("small");label.textContent=n.source;nameCell.append(label);
+        if(detailed){
+            const rename=document.createElement("button");rename.className="button rename-device";rename.textContent="Rename";rename.dataset.deviceControl="rename:"+c.ip;rename.addEventListener("click",()=>renameDevice(c));nameCell.append(rename);
+            const security=state?.security;const manual=security?.policy?.rules?.find(r=>r.id==="ip:"+c.ip);const td=document.createElement("td");const button=document.createElement("button");
+            button.className="button"+(manual?"":" danger");button.textContent=manual?"Unblock":"Block";button.dataset.deviceControl="block:"+c.ip;button.disabled=!security?.ready||(security.pending&&!security.error)||actionBusy;
+            button.addEventListener("click",()=>{if(manual||confirm("Block forwarded IPv4 traffic for "+c.ip+"?"))postAction(manual?{action:"remove",id:manual.id}:{action:"add",kind:"ip",value:c.ip})});td.append(button);tbody.lastElementChild.append(td);
+        }
     }
+    if(focus)Array.from(tbody.querySelectorAll("[data-device-control]")).find(el=>el.dataset.deviceControl===focus)?.focus({preventScroll:true});
 }
 function renderLogs(){
     const tbody=q("logRows");if(!tbody)return;
@@ -59,32 +84,99 @@ function renderLogs(){
     for(const e of events)appendRow(tbody,[dateLabel(e.time),e.kind,e.message]);
     if(!events.length)emptyRow(tbody,3,"No matching operational events.");
 }
+const chart={data:[],session:null,end:0,scale:1024,goalEnd:0,goalScale:1024,fromEnd:0,fromScale:1024,started:0,live:false};
+const chartWindow=60000;
+const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 function drawChart(){
     const c=q("trafficChart");if(!c)return;
     const rect=c.getBoundingClientRect();if(rect.width<100||rect.height<80)return;
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    c.width=Math.round(rect.width*dpr);c.height=Math.round(rect.height*dpr);
-    const ctx=c.getContext("2d");ctx.scale(dpr,dpr);
-    const w=rect.width,h=rect.height;const css=getComputedStyle(document.documentElement);
+    const dpr=Math.min(window.devicePixelRatio||1,2),w=rect.width,h=rect.height;
+    const width=Math.round(w*dpr),height=Math.round(h*dpr);
+    if(c.width!==width||c.height!==height){c.width=width;c.height=height}
+    const ctx=c.getContext("2d");if(!ctx)return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+    const css=getComputedStyle(document.documentElement);
     const colors={muted:css.getPropertyValue("--muted").trim(),grid:css.getPropertyValue("--chart-grid").trim(),download:css.getPropertyValue("--blue").trim(),upload:css.getPropertyValue("--green").trim()};
-    const data=state?.history||[];
     ctx.font="11px Segoe UI, sans-serif";ctx.fillStyle=colors.muted;
-    if(!data.length){ctx.textAlign="center";ctx.fillText("Waiting for traffic samples",w/2,h/2);return}
-    const max=Math.max(1024,...data.flatMap(r=>[r.download,r.upload]));
-    const ceiling=Math.ceil(max/1024)*1024;
+    if(!chart.data.length){ctx.textAlign="center";ctx.fillText("Waiting for traffic samples",w/2,h/2);return}
+    const ceiling=chart.scale,end=chart.end,start=end-chartWindow;
     const left=Math.min(78,w*.23),right=w-12,top=15,bottom=h-25;
+    const x=t=>left+(right-left)*(t-start)/chartWindow;
+    const y=v=>bottom-(bottom-top)*v/ceiling;
     ctx.textAlign="right";ctx.textBaseline="middle";
-    for(let i=0;i<=3;i++){const val=ceiling*(3-i)/3,y=top+(bottom-top)*i/3;ctx.strokeStyle=colors.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=colors.muted;ctx.fillText(rate(val),left-8,y)}
-    const times=data.map(d=>new Date(d.time).getTime()),start=times[0], end=times[times.length-1];
-    const x=i=>end>start?left+(right-left)*(times[i]-start)/(end-start):right;
+    for(let i=0;i<=3;i++){const val=ceiling*(3-i)/3,gy=top+(bottom-top)*i/3;ctx.strokeStyle=colors.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,gy);ctx.lineTo(right,gy);ctx.stroke();ctx.fillStyle=colors.muted;ctx.fillText(rate(val),left-8,gy)}
+    ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top+3);ctx.clip();
     for(const key of ["download","upload"]){
-        ctx.strokeStyle=colors[key];ctx.fillStyle=colors[key];ctx.lineWidth=2;ctx.lineJoin="round";ctx.beginPath();
-        data.forEach((row,i)=>{const y=bottom-(bottom-top)*row[key]/ceiling;if(i===0)ctx.moveTo(x(i),y);else ctx.lineTo(x(i),y)});
-        ctx.stroke();const last=data.length-1;ctx.beginPath();ctx.arc(x(last),bottom-(bottom-top)*data[last][key]/ceiling,3,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle=colors[key];ctx.fillStyle=colors[key];ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";
+        ctx.beginPath();let prev=null,lastVisible=null;
+        for(const row of chart.data){
+            if(row.t<start-6000)continue;
+            if(!prev||row.t-prev.t>6000){ctx.moveTo(x(row.t),y(row[key]))}
+            else{const mid=(x(prev.t)+x(row.t))/2;ctx.bezierCurveTo(mid,y(prev[key]),mid,y(row[key]),x(row.t),y(row[key]))}
+            if(row.t<=end)lastVisible=row;
+            prev=row;if(row.t>end)break;
+        }
+        ctx.stroke();
+        if(lastVisible){ctx.beginPath();ctx.arc(x(lastVisible.t),y(lastVisible[key]),2.6,0,Math.PI*2);ctx.fill()}
     }
+    ctx.restore();
     ctx.fillStyle=colors.muted;ctx.textBaseline="alphabetic";
-    if(times.length>1 && right-left>130){ctx.textAlign="left";ctx.fillText(new Date(start).toLocaleTimeString(),left,h-6)}
+    if(right-left>130){ctx.textAlign="left";ctx.fillText(new Date(start).toLocaleTimeString(),left,h-6)}
     ctx.textAlign="right";ctx.fillText(new Date(end).toLocaleTimeString(),right,h-6);
+}
+function animateChart(now){
+    const progress=reducedMotion.matches?1:Math.min(1,(now-chart.started)/430);
+    const ease=progress<0?0:1-Math.pow(1-progress,2);
+    chart.end=chart.fromEnd+(chart.goalEnd-chart.fromEnd)*ease;
+    chart.scale=chart.fromScale+(chart.goalScale-chart.fromScale)*ease;
+    drawChart();
+    chartFrame=progress<1&&chart.live?requestAnimationFrame(animateChart):0;
+}
+function updateChart(snapshot){
+    if(!q("trafficChart")||!snapshot)return;
+    const hot=snapshot.hotspot||{};
+    const data=(snapshot.history||[]).map(r=>({t:Date.parse(r.time),download:r.download,upload:r.upload})).filter(r=>valid(r.t)&&valid(r.download)&&valid(r.upload)).sort((a,b)=>a.t-b.t);
+    const same=chart.session===hot.session_id;
+    if(q("chartStatus"))q("chartStatus").textContent=hot.live?("Live · "+(hot.sample_interval?Number(hot.sample_interval).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")+" s sampling":"sampling")):"Historical · agent offline";
+    if(!data.length){if(!same){if(chartFrame)cancelAnimationFrame(chartFrame);chartFrame=0;chart.data=[];chart.session=hot.session_id;chart.end=chart.goalEnd=0;drawChart()}return}
+    const end=data[data.length-1].t;
+    if(same&&end<chart.goalEnd)return;
+    if(same&&end===chart.goalEnd&&chart.live===hot.live)return;
+    if(chartFrame)cancelAnimationFrame(chartFrame);chartFrame=0;
+    const peak=Math.max(1024,...data.filter(r=>r.t>=end-chartWindow).flatMap(r=>[r.download,r.upload]));
+    const quantum=Math.pow(2,Math.max(10,Math.floor(Math.log2(peak))-2));
+    const desired=Math.ceil(peak/quantum)*quantum;
+    const target=(!same||desired>chart.goalScale||desired<chart.goalScale*.65)?desired:chart.goalScale;
+    const reset=!same||!chart.end||end-chart.end>10000||!hot.live;
+    chart.session=hot.session_id;chart.data=data;chart.live=!!hot.live;
+    chart.fromEnd=reset?end:chart.end;chart.goalEnd=end;
+    chart.fromScale=reset?target:chart.scale;chart.goalScale=target;chart.started=performance.now();
+    if(reset||reducedMotion.matches){chart.end=end;chart.scale=target;drawChart()}
+    else chartFrame=requestAnimationFrame(animateChart);
+}
+function trafficMetrics(h){
+    const t=h.totals;
+    const values={downloadRate:rate(t.download_bytes_per_second),uploadRate:rate(t.upload_bytes_per_second),
+        downloadBytes:bytes(t.download_bytes),uploadBytes:bytes(t.upload_bytes),downloadPackets:number(t.download_packets),uploadPackets:number(t.upload_packets),
+        totalBytes:bytes(sum(t.upload_bytes,t.download_bytes)),totalPackets:number(sum(t.upload_packets,t.download_packets)),
+        clientCount:h.available?number(h.observed_clients):"—",activeCount:h.live?number(h.clients.filter(c=>c.recently_active).length):"—"};
+    Object.entries(values).forEach(([k,v])=>setValue(k,v));
+}
+async function refreshTraffic(){
+    if(fastBusy||document.hidden||!q("trafficChart"))return;
+    fastBusy=true;
+    try{
+        const r=await fetch("/api/traffic",{cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout(4000)});
+        if(r.status===401){location.replace("/login");return}
+        if(!r.ok)throw Error("Unavailable");
+        const next=await r.json();
+        fastSnapshot=next;trafficMetrics(next.hotspot);updateChart(next);
+        if(q("lastUpdated"))q("lastUpdated").textContent=next.hotspot.timestamp?"Agent snapshot: "+dateLabel(next.hotspot.timestamp):"No agent snapshot";
+    }catch{
+        fastSnapshot=null;
+        if(q("chartStatus"))q("chartStatus").textContent="Live connection interrupted";
+        setValue("downloadRate","—");setValue("uploadRate","—");
+    }finally{fastBusy=false}
 }
 function render(){
     const h=state.hotspot,t=h.totals,s=state.system;
@@ -103,7 +195,8 @@ function render(){
     };
     Object.entries(values).forEach(([k,v])=>setValue(k,v));
     if(q("lastUpdated"))q("lastUpdated").textContent=h.timestamp?"Agent snapshot: "+dateLabel(h.timestamp):"No agent snapshot";
-    renderDevices();renderLogs();renderSecurity();drawChart();
+    renderDevices();renderLogs();renderSecurity();
+    if(q("trafficChart")){const sample=fastSnapshot||state;trafficMetrics(sample.hotspot);updateChart(sample)}
 }
 async function refresh(){
     if(busy)return;busy=true;
@@ -236,4 +329,5 @@ document.querySelectorAll("[data-action=refresh]").forEach(el=>el.addEventListen
 q("exportLogs")?.addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state?.events||[],null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="sentinel-operational-events.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 if(q("trafficChart") && typeof ResizeObserver!=="undefined")new ResizeObserver(drawChart).observe(q("trafficChart").parentElement);
 refresh();startTimer();
+if(q("trafficChart")){refreshTraffic();setInterval(refreshTraffic,500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshTraffic()})}
 })();
